@@ -42,7 +42,18 @@
   const ALL = "all";
   const VIEW_KEY = "habits.view";
   const SELECTED_KEY = "habits.selected";
+  const MULTI_MODE_KEY = "habits.multi";
+  const MULTI_IDS_KEY = "habits.multiIds";
   const TIMELINE_PAGE = 100;
+
+  function parseIds(raw: string | null): string[] {
+    try {
+      const v = raw ? JSON.parse(raw) : [];
+      return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  }
 
   let habits = $state<Habit[]>([]);
   let logs = $state<HabitLog[]>([]);
@@ -53,6 +64,9 @@
   let todayStamp = $state(localDateStamp());
   let selectedId = $state<string>(readStored(SELECTED_KEY) ?? ALL);
   let showHidden = $state(false);
+  // Multi-select: view several habits' combined calendar/timeline at once.
+  let multiMode = $state(readStored(MULTI_MODE_KEY) === "1");
+  let multiIds = $state<string[]>(parseIds(readStored(MULTI_IDS_KEY)));
   let view = $state<View>(readStored(VIEW_KEY) === "timeline" ? "timeline" : "calendar");
   let calendarMonth = $state(new Date());
   let selectedDay = $state<string>(localDateStamp());
@@ -111,7 +125,12 @@
 
   const habitById = $derived(new Map(habits.map((h) => [h.id, h])));
   const visibleHabits = $derived(showHidden ? habits : habits.filter((h) => !h.archived));
-  const selectedHabit = $derived(selectedId === ALL ? null : (habitById.get(selectedId) ?? null));
+  const selectedHabit = $derived(
+    multiMode || selectedId === ALL ? null : (habitById.get(selectedId) ?? null),
+  );
+  /** Habits ticked in multi-select mode (ids that no longer exist or are hidden drop out). */
+  const multiSet = $derived(new Set(visibleHabits.filter((h) => multiIds.includes(h.id)).map((h) => h.id)));
+  const multiHabits = $derived(visibleHabits.filter((h) => multiSet.has(h.id)));
 
   const logsByHabit = $derived.by(() => {
     const map = new Map<string, HabitLog[]>();
@@ -131,6 +150,7 @@
 
   /** Logs in the current scope: one habit, or every visible habit. */
   const scopedLogs = $derived.by(() => {
+    if (multiMode) return logs.filter((l) => multiSet.has(l.habitId));
     if (selectedHabit) return logsByHabit.get(selectedHabit.id) ?? [];
     const visible = new Set(visibleHabits.map((h) => h.id));
     return logs.filter((l) => visible.has(l.habitId));
@@ -259,6 +279,31 @@
     writeStored(SELECTED_KEY, id);
     timelineLimit = TIMELINE_PAGE;
     editingLogId = null;
+  }
+
+  function setMultiMode(on: boolean) {
+    multiMode = on;
+    writeStored(MULTI_MODE_KEY, on ? "1" : "0");
+    // Start with every box unchecked.
+    if (on) setMultiIds([]);
+    timelineLimit = TIMELINE_PAGE;
+    editingLogId = null;
+  }
+
+  function setMultiIds(ids: string[]) {
+    multiIds = ids;
+    writeStored(MULTI_IDS_KEY, JSON.stringify(ids));
+    timelineLimit = TIMELINE_PAGE;
+    editingLogId = null;
+  }
+
+  function toggleMulti(id: string) {
+    setMultiIds(multiSet.has(id) ? [...multiSet].filter((x) => x !== id) : [...multiSet, id]);
+  }
+
+  function rowClick(id: string) {
+    if (multiMode) toggleMulti(id);
+    else selectHabit(id);
   }
 
   function setView(next: View) {
@@ -480,10 +525,16 @@
     <section class="card">
       <div class="card-head">
         <h2>Habits</h2>
-        <label class="inline-check">
-          <input type="checkbox" bind:checked={showHidden} />
-          Show hidden
-        </label>
+        <div class="head-opts">
+          <label class="inline-check">
+            <input type="checkbox" checked={multiMode} onchange={(e) => setMultiMode(e.currentTarget.checked)} />
+            Select multiple
+          </label>
+          <label class="inline-check">
+            <input type="checkbox" bind:checked={showHidden} />
+            Show hidden
+          </label>
+        </div>
       </div>
 
       {#if loading}
@@ -495,8 +546,11 @@
         </p>
       {:else}
         <ul class="habit-list">
-          <li class:selected={selectedId === ALL}>
-            <button type="button" class="habit-select" onclick={() => selectHabit(ALL)}>
+          <li class:selected={multiMode ? visibleHabits.length > 0 && multiSet.size === visibleHabits.length : selectedId === ALL}>
+            <button
+              type="button"
+              class="habit-select"
+              onclick={() => (multiMode ? setMultiIds(visibleHabits.map((h) => h.id)) : selectHabit(ALL))}>
               <span class="dot all" aria-hidden="true"></span>
               <span class="habit-text">
                 <span class="habit-name">All habits</span>
@@ -506,7 +560,7 @@
           </li>
           {#each visibleHabits as h, i (h.id)}
             {@const stats = statsById.get(h.id)}
-            <li class:selected={selectedId === h.id} class:archived={h.archived}>
+            <li class:selected={multiMode ? multiSet.has(h.id) : selectedId === h.id} class:archived={h.archived}>
               {#if editingHabitId === h.id}
                 <div class="habit-edit">
                   {@render habitFields(editHabit, `edit-${h.id}`)}
@@ -529,7 +583,12 @@
                   </div>
                 </div>
               {:else}
-                <button type="button" class="habit-select" onclick={() => selectHabit(h.id)}>
+                <button
+                  type="button"
+                  class="habit-select"
+                  aria-pressed={multiMode ? multiSet.has(h.id) : undefined}
+                  onclick={() => rowClick(h.id)}>
+                  {#if multiMode}<span class="tick" aria-hidden="true">{multiSet.has(h.id) ? "☑" : "☐"}</span>{/if}
                   <span class="dot" style="background: {colorVar(h)}" aria-hidden="true">{h.emoji}</span>
                   <span class="habit-text">
                     <span class="habit-name">{h.name}</span>
@@ -656,6 +715,25 @@
           </section>
         {/if}
 
+        {#if multiMode && multiHabits.length > 0}
+          <section class="card">
+            <ul class="multi-stats">
+              {#each multiHabits as h (h.id)}
+                {@const s = statsById.get(h.id)}
+                <li style="--chip: {colorVar(h)}">
+                  <span class="multi-name">{habitLabel(h)}</span>
+                  <span class="multi-detail">
+                    {formatDaysSince(s?.daysSince ?? null)} · avg gap {s?.avgGapDays == null ? "—" : `${s.avgGapDays}d`} ·
+                    {s?.countLast30 ?? 0} in 30d · {s?.total ?? 0} total
+                    {#if s?.overdue}<span class="badge overdue">Overdue</span>
+                    {:else if s?.due}<span class="badge due">Due</span>{/if}
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
+
         <section class="card">
           <div class="card-head">
             <h2>History</h2>
@@ -690,7 +768,9 @@
             </MonthCalendar>
 
             <h3 class="day-heading">{formatDate(selectedDay)}</h3>
-            {#if selectedDayLogs.length === 0}
+            {#if multiMode && multiSet.size === 0}
+              <p class="hint">Tick one or more habits on the left to see them here.</p>
+            {:else if selectedDayLogs.length === 0}
               <p class="hint">Nothing logged this day.</p>
             {:else}
               <ul class="log-list">
@@ -699,6 +779,8 @@
                 {/each}
               </ul>
             {/if}
+          {:else if multiMode && multiSet.size === 0}
+            <p class="hint">Tick one or more habits on the left to see them here.</p>
           {:else if scopedLogs.length === 0}
             <p class="hint">Nothing logged yet.</p>
           {:else}
@@ -797,6 +879,49 @@
     gap: 6px;
     font-size: 13px;
     color: var(--text-dim);
+  }
+
+  .head-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .tick {
+    flex: none;
+    font-size: 16px;
+    color: var(--accent);
+  }
+
+  .multi-stats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .multi-stats li {
+    padding-left: 12px;
+    border-left: 3px solid var(--chip, var(--border));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .multi-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .multi-detail {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
   }
 
   .hint {
