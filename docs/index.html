@@ -1602,88 +1602,44 @@
           <div class="timeline">
             <p class="timeline-tier reveal">Last 7 days</p>
             <div class="timeline-entry reveal">
-              <p class="timeline-date">Tuesday, Oct 6, 2026</p>
+              <p class="timeline-date">Thursday, Oct 29, 2026</p>
               <ul class="timeline-items">
-                <li>Added an Upcoming events card to the home screen: pick a country in Settings for its public holidays, and/or paste your Google Calendar&rsquo;s secret iCal address to see your own events too, with recurring events, time zones and all-day events handled. It needs no Google sign-in, the address is stored encrypted on your device only (never exported or synced), and events are kept in memory rather than saved to disk</li>
-                <li>Habits that are due today now get a &ldquo;Due&rdquo; badge on the Habits tab, which turns into &ldquo;Overdue&rdquo; once you are past your every-N-days target. Due and overdue habits are also listed on the main Timer screen, right after Upcoming events, with a one-tap &ldquo;Done&rdquo; button to log them</li>
-                <li>Fixed the break screen staying open after its time was up, even with your reflection entered, when auto-pause on wake had paused Pomodoro mode during that break</li>
-              </ul>
-            </div>
-            <div class="timeline-entry reveal">
-              <p class="timeline-date">Monday, Oct 5, 2026</p>
-              <ul class="timeline-items">
-                <li>App lock now comes with a recovery code: when you set a PIN, Reflectodoro shows a one-time code to save. If you forget the PIN, entering that code lets you choose a new one without erasing anything. Existing PINs can generate a code from Settings</li>
-                <li>The break screen now lists habits that have reached their "every N days" target, under the reflection box, with a one-tap button to log each one. It can be switched off in Settings if others can see your screen</li>
-                <li>Settings has a navigation panel on the left that highlights the section you're reading and jumps to any other in one click. On phones it becomes a swipeable row of links across the top</li>
-              </ul>
-            </div>
-            <div class="timeline-entry reveal">
-              <p class="timeline-date">Sunday, Oct 4, 2026</p>
-              <ul class="timeline-items">
-                <li>Added a Habits tab for recurring personal events that aren't Pomodoro work, like periods, hair wash or medication: log each time one happens (with an optional time and note, and backdating), see days since last done, average gap and an overdue badge, and browse a colour-coded calendar and timeline. Everything is encrypted on disk and syncs between your paired devices, including deletes</li>
-                <li>On Windows, time with your screen locked or turned off is no longer counted in screen time, and auto-pause on wake now also kicks in when you come back to a locked or dark screen, not just after sleep. Both can be adjusted in Settings</li>
-                <li>New optional app lock on every platform: set a 4&ndash;12 digit PIN in Settings and Reflectodoro asks for it whenever you come back to it from another app, so nobody else can read your entries. Five wrong tries within 15 minutes pauses PIN entry until the 15 minutes are up</li>
-              </ul>
-            </div>
-            <div class="timeline-entry reveal">
-              <p class="timeline-date">Friday, Oct 2, 2026</p>
-              <ul class="timeline-items">
-                <li>Android now shows only the native break screen when &ldquo;Display over other apps&rdquo; is granted, instead of stacking a second, redundant break screen underneath it, and the break notification becomes an ordinary dismissible one rather than a sticky one</li>
-                <li>Fixed the wellness check-in sometimes not appearing on Android after you submitted your reflection from the break screen over another app &mdash; it now shows up the next time you open the app even if the signal was missed</li>
-              </ul>
-            </div>
-            <div class="timeline-entry reveal">
-              <p class="timeline-date">Wednesday, Sep 30, 2026</p>
-              <ul class="timeline-items">
-                <li>Added an optional daily summary: point Settings at an AI running on your own machine (Ollama, LM Studio, or any OpenAI-compatible server) and a Summarize button on the Entries tab turns the selected day's reflections into a short recap. It's off by default, sends nothing until you click, never saves the summary anywhere, and the instructions sent to the model are editable in Advanced settings</li>
+                <li>The Habits tab has a new &ldquo;Select multiple&rdquo; option: tick any habits you like and see just those together in one combined calendar and timeline, with a compact stats summary for each (days since last done, average gap, last 30 days, total). It starts with every box unchecked</li>
+                <li>When one reflection covers several missed breaks, you can now start with a line reading &ldquo;skip&rdquo; followed by fewer entries than missed slots: the older slots are marked skipped and your entries go to the most recent ones</li>
               </ul>
             </div>
             <p class="timeline-tier reveal">Previous 3 weeks</p>
             <div class="timeline-entry reveal">
-              <p class="timeline-date">Week of Sep 28 &ndash; Oct 4, 2026</p>
+              <p class="timeline-date">Week of Oct 5 &ndash; 11, 2026</p>
               <ul class="timeline-items">
-                <li>Added auto-pause on wake for desktop: if your computer wakes after being off for a while and a session is about to end, Pomodoro mode pauses itself for a set time, so reopening your laptop moments before a boundary doesn't drop you straight into a break you never chose. On by default, with all three thresholds adjustable in Settings</li>
-                <li>Reworked how Android checks the app is still running at a break boundary, so a healthy app is no longer relaunched over whatever you were doing after the screen had been off for a while, and the break screen appears promptly</li>
-              </ul>
-            </div>
-            <div class="timeline-entry reveal">
-              <p class="timeline-date">Week of Sep 21 &ndash; 27, 2026</p>
-              <ul class="timeline-items">
-                <li>Brought Reflectodoro to iPhone and iPad: wall-clock break scheduling, break notifications, a Live Activity countdown on the Lock Screen, the full break screen with the emergency-exit challenge, Keychain-backed encryption, media pause-on-break, and new app icons. iPhone can also sync directly with your other devices over wifi, with no account or cloud involved. Not yet distributed through the App Store; for now it's installed from Xcode, and syncing is manual and works while the app is open</li>
-                <li>Added a Concentration schedule alongside the normal one &mdash; a 1-minute break at :25 and a longer 10-minute break at :50 &mdash; picked from a new dropdown on the Timer tab, with your reflection still required after both. That short break skips the quote panel, since it's too brief to read one, and iOS break notifications follow the schedule you pick</li>
-                <li>You can now protect your encryption key with a password instead of the system password vault, switch between the two from a new Advanced settings section, and show, copy and restore it for safekeeping. The app no longer quietly creates a brand-new key when it can't reach the one your entries were saved with, and if a break arrives before you've unlocked, you can skip it from the password prompt</li>
-                <li>Android break screen improvements: the end-of-break quote panel now works there too, the break screen steps aside while a phone or VoIP call rings or is active, and Pomodoro mode can pause itself overnight (10pm to 8am by default, adjustable or switchable off in Settings)</li>
-                <li>Added a Theme setting (Auto/Light/Dark) applied instantly across every window, a redesigned hourglass app icon on every platform, and wider pages with text scaled up to match on large windows</li>
-                <li>Added a configurable credit line under the break screen's quote, so whichever quote service you point it at can be attributed properly</li>
-                <li>Added a &ldquo;Delete data&rdquo; card to Settings &rarr; Advanced settings (delete entries older than a number of days you choose, or wipe everything, with confirmation and without touching your settings, paired devices or encryption key), and fixed the snooze dropdown quietly shortening a 6 or 12 hour pause to 2 hours</li>
-                <li>Fixed Most Important Tasks and the Not To Do list going missing on the break screen, a failed save that could vanish silently, Android playing two notification sounds for a single break, the Timer page overflowing on some iPhones, and Entries days that can't be read now showing an error with a Retry button and a way to delete just that day's data</li>
-              </ul>
-            </div>
-            <div class="timeline-entry reveal">
-              <p class="timeline-date">Week of Sep 14 &ndash; 20, 2026</p>
-              <ul class="timeline-items">
-                <li>Added a daily cap on emergency-exit (breakit) code uses, a &ldquo;Coming next&rdquo; preview, bulk-edit and full-day views for reflections with saveable Prefill presets for recurring routines (sleep, lunch, ...), an auto-scrolling reflection list now ordered oldest-first to match &ldquo;View all&rdquo;, and a configurable quote panel pulling short text from a user-set API for the end of a break</li>
-                <li>Added encryption at rest for reflections, task lists and your screen time history &mdash; the names of the apps you use are encrypted on disk too &mdash; with the key held in your operating system's own secure storage (Windows Credential Manager, macOS Keychain, Linux Secret Service, Android Keystore), and added a privacy policy page. Encryption now covers when each reflection was written and last edited too, since those timestamps alone could reveal your sleep and working patterns</li>
-                <li>Rebuilt how device sync works out what changed, fixing three ways entries could silently never reach a paired device: after a system clock change, when passing between three or more paired devices, and when restoring an older backup onto an already-paired device</li>
-                <li>Added an &ldquo;Export system info&rdquo; button to the About page so a bug report can include your OS, display and device details, and simplified how the app sets up its local database on first launch (existing reflections, settings and pairings are untouched)</li>
-                <li>Added per-device auto-sync for paired devices, plus a home-screen widget to sync and manage pairings without opening Settings</li>
-                <li>macOS now pauses your media during a break without asking for any permission &mdash; it pauses rather than toggles, so it can't un-pause something you'd paused yourself &mdash; with Pause and Resume buttons on the break screen, and screen time now tracks which app you're using on a Mac too, with friendly app names and no permission prompt</li>
-                <li>Fixed the macOS break screen failing to appear over full-screen apps or covering only the top of the display, the main window and overlay clocks freezing or showing stale time, and the reflection field pre-filling from the wrong slot instead of your last entry</li>
-                <li>Added the Google Play Store listing identifier, kept Android debug symbols for crash reports, improved macOS startup diagnostics, refreshed the snooze duration options, stopped writing the emergency-exit challenge value to the log file, and made the Entries page show an error with a Retry button instead of spinning forever when a day can't be loaded</li>
+                <li>Added an Upcoming events card to the home screen: pick a country in Settings for its public holidays, and/or paste your Google Calendar&rsquo;s secret iCal address to see your own events too, with recurring events, time zones and all-day events handled. It needs no Google sign-in, the address is stored encrypted on your device only (never exported or synced), and events are kept in memory rather than saved to disk</li>
+                <li>Habits now tell you when they&rsquo;re due: a &ldquo;Due&rdquo; badge on the Habits tab that becomes &ldquo;Overdue&rdquo; past your every-N-days target, plus due and overdue habits listed on the main Timer screen and on the break screen under the reflection box, each with a one-tap button to log it. The break-screen list can be switched off in Settings if others can see your screen</li>
+                <li>App lock now comes with a recovery code: when you set a PIN, Reflectodoro shows a one-time code to save. If you forget the PIN, entering that code lets you choose a new one without erasing anything. Existing PINs can generate a code from Settings</li>
+                <li>Settings has a navigation panel on the left that highlights the section you&rsquo;re reading and jumps to any other in one click. On phones it becomes a swipeable row of links across the top</li>
+                <li>Fixed the break screen staying open after its time was up when auto-pause on wake had paused Pomodoro mode during that break, a forced test break filing its reflection under the wrong slot, and Android relaunching the app over your work at the end of a break</li>
               </ul>
             </div>
             <p class="timeline-tier reveal">Earlier</p>
             <div class="timeline-entry reveal">
+              <p class="timeline-date">October 2026</p>
+              <ul class="timeline-items">
+                <li>Added a Habits tab for recurring personal events that aren&rsquo;t Pomodoro work, like periods, hair wash or medication: log each time one happens (with an optional time and note, and backdating), see days since last done, average gap and an overdue badge, and browse a colour-coded calendar and timeline. Everything is encrypted on disk and syncs between your paired devices, including deletes</li>
+                <li>New optional app lock on every platform: set a 4&ndash;12 digit PIN in Settings and Reflectodoro asks for it whenever you come back to it from another app, so nobody else can read your entries. Five wrong tries within 15 minutes pauses PIN entry until the 15 minutes are up</li>
+                <li>On Windows, time with your screen locked or turned off is no longer counted in screen time, and auto-pause on wake now also kicks in when you come back to a locked or dark screen, not just after sleep. Both can be adjusted in Settings</li>
+                <li>Android now shows only the native break screen when &ldquo;Display over other apps&rdquo; is granted, with an ordinary dismissible break notification, and the wellness check-in now reliably appears after you submit your reflection from the break screen over another app</li>
+              </ul>
+            </div>
+            <div class="timeline-entry reveal">
               <p class="timeline-date">September 2026</p>
               <ul class="timeline-items">
-                <li>Added P2P LAN device pairing and manual sync between two devices on the same wifi, with no server or cloud involved</li>
-                <li>Added screen time tracking on Windows and Android, showing which apps you spent your day in with friendly app names</li>
-                <li>Added full macOS break-screen enforcement (Cmd+Tab blocking, following you across every Space, opt-in menu bar/Dock hiding), and fixed a macOS crash loop and a break screen that sometimes didn't appear at all</li>
-                <li>Added a snooze option to the Pomodoro dropdown, a &ldquo;Not to do&rdquo; list alongside Most Important Tasks, editable tasks and past reflections, bulk-edit for reflections across a time range, and a reflection field pre-filled with your last entry</li>
-                <li>Signed Android release builds, and made data import transactional and merge-aware so a failed import can no longer leave the database partially written</li>
-                <li>Fixed reflections being filed under the wrong slot or day, emergency-exit challenge bugs, Linux packaging issues, a white-screen overlay after Windows monitor sleep, a frozen timer after breaks, and log files being deleted instead of archived (logs can now be exported from the About page)</li>
-                <li>Completed a full-codebase audit, fixing a DST crash, a data-import bug that could wipe history, and ways the break screen could strand users, and hardened Android and the release pipeline</li>
-                <li>Redesigned the landing page with a new theme, an FAQ, a benefits section, OS-aware downloads, and a Discord community link</li>
+                <li>Added P2P LAN device pairing and sync between devices on the same wifi, with no server or cloud involved: manual sync, optional per-device auto-sync, a home-screen widget to manage pairings, and a rebuilt change tracker that fixed three ways entries could silently never reach a paired device</li>
+                <li>Brought Reflectodoro to iPhone and iPad: wall-clock break scheduling, break notifications, a Live Activity countdown, the full break screen with the emergency-exit challenge, Keychain-backed encryption and media pause. Not yet on the App Store; for now it&rsquo;s installed from Xcode</li>
+                <li>Added encryption at rest for reflections, task lists, timestamps and screen time history, with the key in your operating system&rsquo;s secure storage or protected by a password you choose, show/copy/restore for safekeeping, and a &ldquo;Delete data&rdquo; card in Advanced settings</li>
+                <li>Added screen time tracking on Windows, Android and macOS, showing which apps you spent your day in with friendly app names</li>
+                <li>Added full macOS break-screen enforcement (Cmd+Tab blocking, following you across every Space, opt-in menu bar/Dock hiding) and permission-free media pause with Pause and Resume buttons on the break screen, and fixed a crash loop and break screens that didn&rsquo;t appear over full-screen apps</li>
+                <li>More ways to run your day: a Concentration schedule (1-minute break at :25, 10-minute break at :50), snooze, auto-pause on wake, and on Android a break screen that steps aside during calls, an overnight pause and an end-of-break quote panel</li>
+                <li>Reflection tools: bulk-edit across a time range with saveable Prefill presets, a full-day view, a &ldquo;Coming next&rdquo; preview, a &ldquo;Not to do&rdquo; list, a daily cap on emergency exits, a configurable quote panel with credit line, an optional daily summary from an AI running on your own machine, and a Light/Dark/Auto theme with a redesigned hourglass icon</li>
+                <li>Fixed reflections filed under the wrong slot, task lists missing from the break screen, frozen timers, and a white break screen after Windows monitor sleep; made imports transactional, completed a full-codebase audit, signed Android builds, and redesigned the landing page</li>
               </ul>
             </div>
             <div class="timeline-entry reveal">
