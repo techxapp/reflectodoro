@@ -547,7 +547,9 @@
       <h1>What did I do in the {promptLabel}?</h1>
       {#if missedSlots.length > 1 && !overlayState?.reflection_entered}
         <p class="hint">
-          {#if splitPreview}
+          {#if splitPreview && splitPreview.length !== reflectionText.split("\n").filter((l) => l.trim()).length}
+            Will save as {missedSlots.length} entries: earlier ones as Skip, the last {reflectionText.split("\n").filter((l) => l.trim()).length - 1} as your entries.
+          {:else if splitPreview}
             Will save as {missedSlots.length} separate entries, oldest first.
           {:else}
             Tip: write {missedSlots.length} lines (one per pomodoro, oldest first) to log each

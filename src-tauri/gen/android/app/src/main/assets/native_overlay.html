@@ -396,6 +396,11 @@
       if (lines.length === missedCount) {
         return "Will save as " + missedCount + " separate entries, oldest first.";
       }
+      if (lines.length >= 2 && lines.length < missedCount && lines[0].toLowerCase() === "skip" &&
+          lines.slice(1).every(function (l) { return l.toLowerCase() !== "skip"; })) {
+        return "Will save as " + missedCount + " entries: earlier ones as Skip, the last " +
+          (lines.length - 1) + " as your entries.";
+      }
       return "Tip: write " + missedCount + " lines (one per pomodoro, oldest first) to log each " +
         "separately -- otherwise this saves as one summary for all " + missedCount + ".";
     }

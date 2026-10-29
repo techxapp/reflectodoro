@@ -367,6 +367,11 @@ export async function findMissedSlots(currentSlotIso: string): Promise<string[]>
  * before the length check), so a deliberately-skipped pomodoro in a split
  * needs the existing `"skip"` convention (see `isSkipOnlyText`) as its line's
  * content rather than an empty line.
+ *
+ * Shorthand: a skip-only first line followed by n real (non-skip) lines, with
+ * fewer lines than slots, expands to "skip" for all but the last n (newest)
+ * slots, which get those n lines verbatim, oldest first. Mirrored in
+ * native_overlay.rs and native_overlay.html.
  */
 export function splitReflectionForSlots(text: string, coveredSlots: string[]): string[] | null {
   if (coveredSlots.length <= 1) return null;
@@ -374,8 +379,17 @@ export function splitReflectionForSlots(text: string, coveredSlots: string[]): s
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => l.length > 0);
-  if (lines.length !== coveredSlots.length) return null;
-  return lines;
+  if (lines.length === coveredSlots.length) return lines;
+  if (
+    lines.length >= 2 &&
+    lines.length < coveredSlots.length &&
+    lines[0].toLowerCase() === "skip" &&
+    lines.slice(1).every((l) => l.toLowerCase() !== "skip")
+  ) {
+    const entries = lines.slice(1);
+    return [...Array(coveredSlots.length - entries.length).fill(lines[0]), ...entries];
+  }
+  return null;
 }
 
 /** `storedCreatedAt` is ciphertext, not a plain timestamp: reflection's

@@ -321,10 +321,22 @@ fn split_reflection_for_slots(text: &str, covered_slots: &[String]) -> Option<Ve
         .map(|l| l.trim().to_string())
         .filter(|l| !l.is_empty())
         .collect();
-    if lines.len() != covered_slots.len() {
-        return None;
+    if lines.len() == covered_slots.len() {
+        return Some(lines);
     }
-    Some(lines)
+    // Shorthand: a skip line followed by n real entries (fewer lines than slots) marks all but
+    // the last n (newest) slots as skip and gives those n the entries verbatim, oldest first.
+    if lines.len() >= 2
+        && lines.len() < covered_slots.len()
+        && lines[0].eq_ignore_ascii_case("skip")
+        && lines[1..].iter().all(|l| !l.eq_ignore_ascii_case("skip"))
+    {
+        let n = lines.len() - 1;
+        let mut out = vec![lines[0].clone(); covered_slots.len() - n];
+        out.extend_from_slice(&lines[1..]);
+        return Some(out);
+    }
+    None
 }
 
 /// Upserts one slot's already-encrypted text -- mirrors db.ts's `upsertReflectionRow` exactly
@@ -436,6 +448,38 @@ mod tests {
             split_reflection_for_slots("first\n\nsecond\n", &covered),
             Some(vec!["first".to_string(), "second".to_string()]),
         );
+    }
+
+    #[test]
+    fn skip_then_entry_expands_to_skips_plus_last() {
+        let s = |v: &str| v.to_string();
+        assert_eq!(
+            split_reflection_for_slots("Skip\ndid X", &slots(4)),
+            Some(vec![s("Skip"), s("Skip"), s("Skip"), s("did X")]),
+        );
+        assert_eq!(
+            split_reflection_for_slots("skip\ndid X", &slots(2)),
+            Some(vec![s("skip"), s("did X")]),
+        );
+        assert_eq!(
+            split_reflection_for_slots("skip\n\ndid X\ndid Y", &slots(5)),
+            Some(vec![s("skip"), s("skip"), s("skip"), s("did X"), s("did Y")]),
+        );
+    }
+
+    #[test]
+    fn skip_entry_shorthand_rejects_extra_skips_and_overflow() {
+        let covered = slots(4);
+        assert_eq!(split_reflection_for_slots("skip\ndid X\nskip", &covered), None);
+        assert_eq!(split_reflection_for_slots("skip\na\nb\nc\nd", &covered), None);
+    }
+
+    #[test]
+    fn skip_entry_shorthand_requires_that_exact_shape() {
+        let covered = slots(4);
+        assert_eq!(split_reflection_for_slots("did X\nskip", &covered), None);
+        assert_eq!(split_reflection_for_slots("did X\ndid Y", &covered), None);
+        assert_eq!(split_reflection_for_slots("skip\nskip", &covered), None);
     }
 
     #[test]
