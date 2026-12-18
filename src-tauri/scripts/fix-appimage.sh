@@ -100,27 +100,43 @@ mapfile -t APPIMAGES < <(find "$BUNDLE_DIR" -maxdepth 1 -type f -name '*.AppImag
 # release.yml (GitHub runners have no appimagetool on PATH, so the old
 # code always hit this fallback). appimagetool has no dependency-resolution
 # step, so it's the only repackager that can't undo the strip above.
+#
+# Pinned to a tagged release and checksum-verified: the rolling "continuous"
+# build changed under us and broke a release, and whatever is downloaded here
+# runs with TAURI_SIGNING_PRIVATE_KEY in its environment. To upgrade, change
+# the version and both checksums together.
+APPIMAGETOOL_VERSION="1.9.1"
 find_repackager() {
   if command -v appimagetool >/dev/null 2>&1; then
     echo "appimagetool"
     return
   fi
 
+  local sha256
+  case "$ARCH" in
+    x86_64) sha256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0" ;;
+    aarch64) sha256="f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158" ;;
+    *) log "no pinned appimagetool checksum for arch $ARCH"; echo ""; return ;;
+  esac
+
   local cache_dir="$HOME/.cache/reflectodoro"
-  local cached="$cache_dir/appimagetool-$ARCH.AppImage"
+  local cached="$cache_dir/appimagetool-$APPIMAGETOOL_VERSION-$ARCH.AppImage"
   if [ -x "$cached" ]; then
     echo "$cached"
     return
   fi
 
   mkdir -p "$cache_dir"
-  local url="https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage"
+  local url="https://github.com/AppImage/appimagetool/releases/download/$APPIMAGETOOL_VERSION/appimagetool-$ARCH.AppImage"
   log "appimagetool not found on PATH -- downloading from $url"
-  if curl -fsSL -o "$cached" "$url" && chmod +x "$cached"; then
+  if curl -fsSL -o "$cached" "$url" \
+    && echo "$sha256  $cached" | sha256sum --check --status \
+    && chmod +x "$cached"; then
     echo "$cached"
     return
   fi
 
+  log "download failed or checksum mismatch for $url"
   rm -f "$cached"
   echo ""
 }
@@ -158,6 +174,12 @@ for APPIMAGE in "${APPIMAGES[@]}"; do
     log "  removed:"
     for f in "${REMOVED[@]}"; do log "    $f"; done
   fi
+
+  # Tauri's bundler leaves AppRun/AppRun.wrapped at 0770, so users other than
+  # the builder can't run them. Newer appimagetool refuses to package that
+  # (an error for AppRun, warnings for the rest). Capital X adds execute only
+  # to directories and files already executable by someone.
+  chmod -R a+rX "$APPDIR"
 
   NEW_APPIMAGE="$WORKDIR/$(basename "$APPIMAGE")"
   # --appimage-extract-and-run: appimagetool ships (and is installed here)
