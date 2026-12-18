@@ -183,6 +183,23 @@ pub struct AppState {
     /// sanitizer (mirroring `sanitizeAttributionHtml` in
     /// `src/lib/sanitizeHtml.ts`) -- never trusted as raw HTML as-is.
     pub quote_attribution_html: Mutex<String>,
+    /// The native overlay's "Paired devices" card, Android only: the
+    /// `get_paired_devices` result (already serialized, camelCase) fetched in
+    /// the background after the overlay is shown, since its mDNS browse takes
+    /// a few seconds. `Value::Null` hides the card. Cleared at every break
+    /// open and close, like `quote_text`.
+    pub overlay_paired_devices: Mutex<serde_json::Value>,
+    /// The same card's sync progress/result. See `native_overlay::handle_sync_with_device`.
+    pub overlay_sync: Mutex<OverlaySyncStatus>,
+}
+
+/// `syncing_device_id` non-empty while a sync started from the native
+/// overlay is running; `message` empty means no result line.
+#[derive(Clone, Default, Serialize)]
+pub struct OverlaySyncStatus {
+    pub syncing_device_id: String,
+    pub message: String,
+    pub ok: bool,
 }
 
 impl AppState {
@@ -201,6 +218,8 @@ impl AppState {
             coming_next_text: Mutex::new(String::new()),
             quote_text: Mutex::new(String::new()),
             quote_attribution_html: Mutex::new(String::new()),
+            overlay_paired_devices: Mutex::new(serde_json::Value::Null),
+            overlay_sync: Mutex::new(OverlaySyncStatus::default()),
         }
     }
 }

@@ -177,6 +177,76 @@
     color: #8fd19e;
   }
 
+  .hint.error {
+    color: #e15b5b;
+    opacity: 0.9;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .panel-header h2 {
+    margin: 0;
+  }
+
+  button.link {
+    margin: 0;
+    padding: 4px 0;
+    background: none;
+    color: #aab1ff;
+    font-size: 13px;
+  }
+
+  .device-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .device-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .device-status {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .device-status.online {
+    background: #8fd19e;
+  }
+
+  .device-info {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .device-info .hint {
+    display: block;
+    margin-top: 2px;
+  }
+
+  .device-list button {
+    margin-top: 0;
+    flex-shrink: 0;
+    padding: 8px 14px;
+  }
+
   .challenge {
     font-family: ui-monospace, monospace;
     font-size: 18px;
@@ -247,6 +317,15 @@
       <p class="quote-text" id="quote-text"></p>
       <p class="quote-attribution" id="quote-attribution" style="display: none"></p>
     </section>
+
+    <section class="panel" id="paired-devices-panel" style="display: none">
+      <div class="panel-header">
+        <h2>Paired devices</h2>
+        <button type="button" class="link" id="refresh-devices">Refresh</button>
+      </div>
+      <ul class="device-list" id="device-list"></ul>
+      <p id="sync-message" class="hint" style="display: none"></p>
+    </section>
   </div>
 
   <div id="spacer" class="spacer"></div>
@@ -268,6 +347,8 @@
       quote_text: "",
       quote_attribution_html: "",
       app_lock_enabled: false,
+      paired_devices: null,
+      sync_status: { syncing_device_id: "", message: "", ok: false },
     };
 
     // Allowlist HTML sanitizer for the Quote API attribution credit line --
@@ -361,6 +442,11 @@
     var spacerEl = document.getElementById("spacer");
     var taskListPanelEl = document.getElementById("task-list-panel");
     var notToDoPanelEl = document.getElementById("not-to-do-panel");
+    var pairedDevicesPanelEl = document.getElementById("paired-devices-panel");
+    var deviceListEl = document.getElementById("device-list");
+    var syncMessageEl = document.getElementById("sync-message");
+    var refreshDevicesEl = document.getElementById("refresh-devices");
+    var refreshingDevices = false;
 
     function pad(n) { return String(n).padStart(2, "0"); }
 
@@ -416,8 +502,59 @@
       }
     }
 
+    // Mirrors the home window's Paired devices card (src/routes/+page.svelte).
+    // Built with textContent only: device names come from peers.
+    function renderPairedDevices() {
+      var devices = state.paired_devices || [];
+      pairedDevicesPanelEl.style.display = devices.length > 0 ? "" : "none";
+      var sync = state.sync_status || {};
+      var syncingId = sync.syncing_device_id || "";
+      deviceListEl.textContent = "";
+      devices.forEach(function (device) {
+        var li = document.createElement("li");
+
+        var dot = document.createElement("span");
+        dot.className = "device-status" + (device.online ? " online" : "");
+        li.appendChild(dot);
+
+        var info = document.createElement("span");
+        info.className = "device-info";
+        info.appendChild(document.createTextNode(
+          (device.name || device.deviceId.slice(0, 8)) + " (" + device.platform + ")"));
+        var last = document.createElement("span");
+        last.className = "hint";
+        last.textContent = "Last synced: " +
+          (device.lastSyncAt ? new Date(device.lastSyncAt).toLocaleString() : "Never");
+        info.appendChild(last);
+        li.appendChild(info);
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = syncingId === device.deviceId ? "Syncing…" : "Sync";
+        btn.disabled = syncingId !== "" || !device.online;
+        btn.addEventListener("click", function () {
+          if (state.sync_status && state.sync_status.syncing_device_id) return;
+          btn.disabled = true;
+          btn.textContent = "Syncing…";
+          window.AndroidBridge.syncWithDevice(device.deviceId);
+        });
+        li.appendChild(btn);
+
+        deviceListEl.appendChild(li);
+      });
+
+      if (sync.message) {
+        syncMessageEl.textContent = sync.message;
+        syncMessageEl.className = "hint " + (sync.ok ? "ok" : "error");
+        syncMessageEl.style.display = "";
+      } else {
+        syncMessageEl.style.display = "none";
+      }
+    }
+
     function render() {
       devCloseEl.style.display = state.dev_mode ? "" : "none";
+      renderPairedDevices();
       challengeEl.textContent = state.breakit_challenge;
 
       var missedCount = state.missed_slot_count || 1;
@@ -489,6 +626,11 @@
         var next = JSON.parse(json);
         var newSlot = next.current_slot_start !== state.current_slot_start;
         state = next;
+        if (refreshingDevices) {
+          refreshingDevices = false;
+          refreshDevicesEl.disabled = false;
+          refreshDevicesEl.textContent = "Refresh";
+        }
         // Reflection/breakit are per-slot and reset on a new one; the task
         // list is per-day, not per-slot, so it deliberately isn't cleared
         // here.
@@ -536,6 +678,21 @@
       if (!val || state.breakit_matched) return;
       pendingBreakitCheck = true;
       window.AndroidBridge.breakitAttempt(val);
+    });
+
+    refreshDevicesEl.addEventListener("click", function () {
+      if (refreshingDevices) return;
+      refreshingDevices = true;
+      refreshDevicesEl.disabled = true;
+      refreshDevicesEl.textContent = "Checking…";
+      window.AndroidBridge.refreshPairedDevices();
+      // Rust only re-pushes when the list was read; don't stay stuck if not.
+      setTimeout(function () {
+        if (!refreshingDevices) return;
+        refreshingDevices = false;
+        refreshDevicesEl.disabled = false;
+        refreshDevicesEl.textContent = "Refresh";
+      }, 8000);
     });
 
     devCloseEl.addEventListener("click", function () {

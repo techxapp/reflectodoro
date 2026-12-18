@@ -224,6 +224,7 @@ pub async fn spawn_or_update_overlay(app: &AppHandle) {
         // safe for every push after this one.
         // Cleared first so a previous break's quote never flashes at open.
         *app.state::<AppState>().quote_text.lock().unwrap() = String::new();
+        *app.state::<AppState>().overlay_sync.lock().unwrap() = Default::default();
         crate::native_overlay::refresh_task_list_cache(app).await;
         crate::native_overlay::refresh_not_to_do_list_cache(app).await;
         crate::native_overlay::refresh_missed_slot_count(app).await;
@@ -244,6 +245,13 @@ pub async fn spawn_or_update_overlay(app: &AppHandle) {
         tauri::async_runtime::spawn(async move {
             if crate::native_overlay::refresh_quote_text(&app_for_quote).await {
                 emit_state(&app_for_quote);
+            }
+        });
+        // Same reasoning: the paired-device list needs an mDNS browse.
+        let app_for_devices = app.clone();
+        tauri::async_runtime::spawn(async move {
+            if crate::native_overlay::refresh_paired_devices(&app_for_devices).await {
+                emit_state(&app_for_devices);
             }
         });
     }
@@ -290,6 +298,14 @@ fn overlay_state_json_for_android(app: &AppHandle) -> serde_json::Value {
         map.insert(
             "quote_attribution_html".into(),
             serde_json::json!(state.quote_attribution_html.lock().unwrap().clone()),
+        );
+        map.insert(
+            "paired_devices".into(),
+            state.overlay_paired_devices.lock().unwrap().clone(),
+        );
+        map.insert(
+            "sync_status".into(),
+            serde_json::json!(state.overlay_sync.lock().unwrap().clone()),
         );
     }
     json
@@ -436,6 +452,8 @@ pub fn close_overlay(app: &AppHandle) {
     #[cfg(target_os = "android")]
     {
         *app.state::<AppState>().quote_text.lock().unwrap() = String::new();
+        *app.state::<AppState>().overlay_paired_devices.lock().unwrap() = serde_json::Value::Null;
+        *app.state::<AppState>().overlay_sync.lock().unwrap() = Default::default();
     }
 
     // Unconditional -- NOT gated on MEDIA_PAUSE_ON_BREAK_ENABLED's *current*

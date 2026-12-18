@@ -373,6 +373,16 @@ class OverlayJsBridge(private val channel: Channel?) {
   }
 
   @JavascriptInterface
+  fun syncWithDevice(deviceId: String) {
+    channel?.sendObject(mapOf("kind" to "sync_with_device", "device_id" to deviceId))
+  }
+
+  @JavascriptInterface
+  fun refreshPairedDevices() {
+    channel?.sendObject(mapOf("kind" to "refresh_paired_devices"))
+  }
+
+  @JavascriptInterface
   fun devForceClose() {
     channel?.sendObject(mapOf("kind" to "dev_force_close"))
   }

@@ -287,6 +287,133 @@ pub async fn refresh_quote_text(app: &AppHandle) -> bool {
     true
 }
 
+/// Fetches the paired-device list (with a fresh online check, so a few
+/// seconds) for the overlay's "Paired devices" card and stores it in
+/// `AppState.overlay_paired_devices`, returning whether it changed anything.
+/// Run in the background after the overlay is shown, like
+/// `refresh_quote_text`, and discarded if the break changed meanwhile. A
+/// failure keeps whatever list was there.
+pub async fn refresh_paired_devices(app: &AppHandle) -> bool {
+    let slot_at_start = app.state::<AppState>().overlay.lock().unwrap().current_slot_start.clone();
+    let devices = match crate::p2p_sync::get_paired_devices(app.clone()).await {
+        Ok(d) => d,
+        Err(e) => {
+            log::warn!("native_overlay: paired-device list unavailable: {e}");
+            return false;
+        }
+    };
+    let state = app.state::<AppState>();
+    let still_current = {
+        let overlay = state.overlay.lock().unwrap();
+        overlay.open && overlay.current_slot_start == slot_at_start
+    };
+    if !still_current {
+        return false;
+    }
+    let value = if devices.is_empty() {
+        Value::Null
+    } else {
+        serde_json::to_value(&devices).unwrap_or(Value::Null)
+    };
+    *state.overlay_paired_devices.lock().unwrap() = value;
+    true
+}
+
+/// Same message the home window's Paired devices card shows
+/// (`runDeviceSync` in src/routes/+page.svelte).
+fn sync_result_message(result: &crate::p2p_sync::SyncResult, label: &str) -> String {
+    let plural = |n: usize| if n == 1 { "" } else { "s" };
+    let received = result.reflection_count
+        + result.task_list_count
+        + result.not_to_do_list_count
+        + result.wellness_check_count
+        + result.screen_time_session_count
+        + result.bulk_edit_preset_count
+        + result.habit_count
+        + result.habit_log_count;
+    let merged = if result.merged_slot_count > 0 {
+        format!(
+            " {} reflection slot{} merged with existing entries.",
+            result.merged_slot_count,
+            plural(result.merged_slot_count)
+        )
+    } else {
+        String::new()
+    };
+    format!(
+        "Sent {} row{}, received {} row{} with {label}.{merged}",
+        result.sent_count,
+        plural(result.sent_count),
+        received,
+        plural(received)
+    )
+}
+
+/// Guards against two syncs started from the overlay running at once (the
+/// WebView disables its buttons too, but only after the next state push).
+static SYNC_IN_FLIGHT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+async fn handle_sync_with_device(app: AppHandle, device_id: String) {
+    let slot_at_start = {
+        let state = app.state::<AppState>();
+        let overlay = state.overlay.lock().unwrap();
+        if !overlay.open {
+            return;
+        }
+        overlay.current_slot_start.clone()
+    };
+    // The label comes from the list this overlay is already showing.
+    let label = app
+        .state::<AppState>()
+        .overlay_paired_devices
+        .lock()
+        .unwrap()
+        .as_array()
+        .and_then(|list| list.iter().find(|d| d["deviceId"] == device_id.as_str()))
+        .and_then(|d| d["name"].as_str().filter(|n| !n.is_empty()).map(str::to_string))
+        .unwrap_or_else(|| device_id.chars().take(8).collect());
+
+    *app.state::<AppState>().overlay_sync.lock().unwrap() = crate::state::OverlaySyncStatus {
+        syncing_device_id: device_id.clone(),
+        message: String::new(),
+        ok: false,
+    };
+    crate::overlay::emit_state(&app);
+
+    // sync_with_device logs its own start/outcome (device id only).
+    let outcome = crate::p2p_sync::sync_with_device(app.clone(), device_id.clone()).await;
+    let status = match &outcome {
+        Ok(result) => crate::state::OverlaySyncStatus {
+            syncing_device_id: String::new(),
+            message: sync_result_message(result, &label),
+            ok: true,
+        },
+        Err(e) => crate::state::OverlaySyncStatus {
+            syncing_device_id: String::new(),
+            message: e.clone(),
+            ok: false,
+        },
+    };
+    if outcome.is_ok() {
+        // Lets the main window's home/Settings lists refetch last_sync_at.
+        if let Err(e) = app.emit("p2p-sync://auto-completed", &device_id) {
+            log::warn!("native_overlay: failed to emit sync-completed event: {e}");
+        }
+    }
+
+    let still_current = {
+        let state = app.state::<AppState>();
+        let overlay = state.overlay.lock().unwrap();
+        overlay.open && overlay.current_slot_start == slot_at_start
+    };
+    if !still_current {
+        return;
+    }
+    *app.state::<AppState>().overlay_sync.lock().unwrap() = status;
+    refresh_paired_devices(&app).await;
+    crate::overlay::emit_state(&app);
+}
+
 /// Reads the Quote API credit line (`app_setting.quote_api_attribution`) and
 /// stores it in `AppState.quote_attribution_html`. Unlike `refresh_quote_text`
 /// this is a plain local `app_setting` read with no network round trip, so
@@ -717,6 +844,10 @@ enum NativeOverlayEvent {
     SaveTaskList { content: String },
     SaveNotToDoList { content: String },
     DevForceClose,
+    /// The "Paired devices" card's Sync button.
+    SyncWithDevice { device_id: String },
+    /// The same card's Refresh button: re-checks which devices are online.
+    RefreshPairedDevices,
     /// From BreakAlarmReceiver at a grid boundary, not from the overlay's
     /// WebView -- it reuses this channel as the one Kotlin->Rust path that
     /// exists. See `crate::SCHEDULER_WAKE`.
@@ -827,6 +958,25 @@ fn handle_channel_event(app: &AppHandle, value: Value) {
             tauri::async_runtime::spawn(async move {
                 let state = app.state::<AppState>();
                 let _ = commands::breakit_attempt(app.clone(), state, input).await;
+            });
+        }
+        NativeOverlayEvent::SyncWithDevice { device_id } => {
+            if SYNC_IN_FLIGHT.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                log::info!("native_overlay: dropping sync_with_device, one is already in flight");
+                return;
+            }
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                handle_sync_with_device(app, device_id).await;
+                SYNC_IN_FLIGHT.store(false, std::sync::atomic::Ordering::SeqCst);
+            });
+        }
+        NativeOverlayEvent::RefreshPairedDevices => {
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                if refresh_paired_devices(&app).await {
+                    crate::overlay::emit_state(&app);
+                }
             });
         }
         NativeOverlayEvent::DevForceClose => {
