@@ -169,7 +169,7 @@ Read the matching file before changing that code; the details and the reasons li
 | Changing | Read (`docs/dev/`) | Sections |
 |---|---|---|
 | `grid.rs`, `grid.ts`, `run_scheduler` (`lib.rs`), break/work boundaries, snooze, `presence.rs` | [scheduling.md](docs/dev/scheduling.md) | Core mechanic: wall-clock grid, not a rolling timer; Schedule modes (Normal / Concentration); Auto-pause on wake (desktop) |
-| `overlay.rs`, `state.rs`, `hook.rs`, `macos_overlay.rs`, `breakit.rs`, `routes/overlay`, `native_overlay.rs`/`.html`, reflection saving | [overlay.md](docs/dev/overlay.md) | The overlay and its unlock formula; breakit: random challenge, not a fixed phrase; Break-screen media control (macOS); Reflection field pre-fill; Coming next preview; Inactivity / merge behavior |
+| `overlay.rs`, `state.rs`, `hook.rs`, `macos_overlay.rs`, `breakit.rs`, `routes/overlay`, `native_overlay.rs`/`.html`, reflection saving | [overlay.md](docs/dev/overlay.md) | The overlay and its unlock formula; breakit: random challenge, not a fixed phrase; Collapsible Not To Do panel; Break-screen media control (macOS); Reflection field pre-fill; Coming next preview; Inactivity / merge behavior |
 | `routes/entries`, bulk edit and presets, deleting a day | [entries.md](docs/dev/entries.md) | Bulk-editing reflections by time range; View all full-day view; Load errors and Delete this day's data |
 | `media.rs`, media commands | [media.md](docs/dev/media.md) | Media pause-on-break |
 | `screen_time.rs`, the screen time card | [screen-time.md](docs/dev/screen-time.md) | Screen time tracking |

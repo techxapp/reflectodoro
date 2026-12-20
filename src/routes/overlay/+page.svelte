@@ -49,6 +49,10 @@
   let breakitShake = $state(false);
   let taskListContent = $state("");
   let notToDoContent = $state("");
+  // Not To Do panel collapse. Set when the list is loaded rather than derived
+  // from the content, so deleting the last line while typing doesn't collapse
+  // the field out from under the user.
+  let notToDoOpen = $state(false);
   let missedSlots = $state<string[]>([]);
   // Habits due today (Habits tab, "every N days" target). Empty hides the
   // panel entirely. habitBusyId guards a double-tap on a row's check button
@@ -136,6 +140,13 @@
   const clockLabel = $derived.by(() =>
     new Date(nowTick).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
   );
+
+  /** False for a blank list, or one holding only list markers ("1.", "-"). */
+  function hasWrittenLine(text: string): boolean {
+    return text
+      .split("\n")
+      .some((line) => line.replace(/^\s*(?:(?:\d+[.)]|[-*•+]|\[[ xX]?\])\s*)*/, "") !== "");
+  }
 
   async function refreshCoverage() {
     if (!overlayState?.current_slot_start) return;
@@ -453,6 +464,7 @@
         // give the panels next to it.
         taskListContent = await getTaskList(localDateStamp());
         notToDoContent = await getNotToDoList(localDateStamp());
+        notToDoOpen = hasWrittenLine(notToDoContent);
         habitError = null;
         await refreshDueHabits();
         // Same freshness reasoning as the task lists above -- a cheap local
@@ -501,6 +513,7 @@
     }
     taskListContent = await getTaskList(localDateStamp());
     notToDoContent = await getNotToDoList(localDateStamp());
+    notToDoOpen = hasWrittenLine(notToDoContent);
     quoteAttribution = await getQuoteApiAttribution();
     await refreshDueHabits();
 
@@ -512,6 +525,10 @@
       taskListContent = content;
     });
     unlistenNotToDo = await listenForNotToDoListUpdates((content) => {
+      // Only when the list goes empty <-> non-empty, so an unrelated edit
+      // doesn't undo a manual collapse/expand.
+      const has = hasWrittenLine(content);
+      if (has !== hasWrittenLine(notToDoContent)) notToDoOpen = has;
       notToDoContent = content;
     });
 
@@ -561,7 +578,7 @@
         <textarea
           bind:value={reflectionText}
           placeholder="Write a couple of bullet points or type 'Skip' to skip it. "
-          rows="5"
+          rows="4"
           disabled={overlayState?.reflection_entered}
           onfocus={scrollFieldIntoView}
         ></textarea>
@@ -670,20 +687,43 @@
       </section>
 
       <section class="panel side">
-        <h2>Not To Do Tasks Today</h2>
-        <textarea
-          bind:value={notToDoContent}
-          oninput={scheduleNotToDoSave}
-          placeholder="1.&#10;2.&#10;3."
-          rows="3"
-          onfocus={scrollFieldIntoView}
-        ></textarea>
+        <h2>
+          <button
+            type="button"
+            class="collapse-toggle"
+            aria-expanded={notToDoOpen}
+            onclick={() => (notToDoOpen = !notToDoOpen)}
+          >
+            <span>Not To Do Tasks Today</span>
+            <span aria-hidden="true">{notToDoOpen ? "▾" : "▸"}</span>
+          </button>
+        </h2>
+        {#if notToDoOpen}
+          <textarea
+            bind:value={notToDoContent}
+            oninput={scheduleNotToDoSave}
+            placeholder="1.&#10;2.&#10;3."
+            rows="3"
+            onfocus={scrollFieldIntoView}
+          ></textarea>
+        {/if}
         {#if notToDoSaveError}
           <p class="hint error">Couldn't save: {notToDoSaveError}. Retype the last change to try again.</p>
-        {:else}
+        {:else if notToDoOpen}
           <p class="hint">Auto-saves as you type.</p>
         {/if}
       </section>
+
+      
+
+      {#if quoteText}
+        <section class="panel side quote-panel">
+          <p class="quote-text">{quoteText}</p>
+          {#if quoteAttribution.trim()}
+            <p class="quote-attribution">{@html sanitizeAttributionHtml(quoteAttribution)}</p>
+          {/if}
+        </section>
+      {/if}
 
       {#if mediaControlAvailable}
         <section class="panel side">
@@ -709,19 +749,11 @@
           {#if mediaControlSent}
             <p class="hint ok">{mediaControlSent}</p>
           {:else}
-            <p class="hint">Reflectodoro can't tell what's playing, so pick the one you want.</p>
+            <p class="hint">Reflectodoro can't know the exact status, so pick the one you want.</p>
           {/if}
         </section>
       {/if}
-
-      {#if quoteText}
-        <section class="panel side quote-panel">
-          <p class="quote-text">{quoteText}</p>
-          {#if quoteAttribution.trim()}
-            <p class="quote-attribution">{@html sanitizeAttributionHtml(quoteAttribution)}</p>
-          {/if}
-        </section>
-      {/if}
+      
     </div>
   </div>
 </div>
@@ -784,8 +816,8 @@
 
   .grid {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 24px;
+    grid-template-columns: 3fr 2fr;
+    gap: 14px;
     width: min(1400px, 94vw);
     /* Vertically centers when it fits; unlike justify-content: center on
        the parent, margin: auto on a flex child keeps the top/bottom edges
@@ -797,14 +829,36 @@
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
-    padding: 28px;
+    padding: 14px 28px;
+  }
+
+  /* A trailing paragraph's default bottom margin would otherwise stack on top
+     of the panel's bottom padding, making it look taller than the top one. */
+  .panel > :last-child,
+  .breakit > :last-child {
+    margin-bottom: 0;
   }
 
   .side-col,
   .main-col {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
+  }
+
+  .collapse-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
   }
 
   .habit-list {
@@ -869,12 +923,14 @@
      and small windows keep the base sizes (and the max-width: 600px block
      below still wins there). */
   @media (min-width: 1200px) {
-    .grid {
-      gap: 32px;
+    .grid,
+    .side-col,
+    .main-col {
+      gap: 18px;
     }
 
     .panel {
-      padding: 40px;
+      padding: 18px 40px;
     }
 
     .timer {
@@ -921,11 +977,16 @@
     .grid {
       grid-template-columns: 1fr;
       width: 100%;
-      gap: 16px;
+      gap: 10px;
+    }
+
+    .side-col,
+    .main-col {
+      gap: 10px;
     }
 
     .panel {
-      padding: 20px;
+      padding: 12px 20px;
     }
   }
 

@@ -64,7 +64,7 @@
   .stack {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
     width: min(480px, 100%);
     /* Centers when everything fits; once the keyboard/spacer push total
        content taller than the viewport, the auto margins collapse to 0 and
@@ -76,8 +76,13 @@
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
-    padding: 24px;
+    padding: 14px 24px;
     box-sizing: border-box;
+  }
+
+  .panel > :last-child,
+  .breakit > :last-child {
+    margin-bottom: 0;
   }
 
   .quote-text {
@@ -180,6 +185,21 @@
   .hint.error {
     color: #e15b5b;
     opacity: 0.9;
+  }
+
+  button.collapse-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
   }
 
   .panel-header {
@@ -308,9 +328,16 @@
     </section>
 
     <section class="panel" id="not-to-do-panel">
-      <h2>Not To Do Tasks Today</h2>
-      <textarea id="not-to-do-list" rows="3" placeholder="1.&#10;2.&#10;3."></textarea>
-      <p class="hint">Auto-saves as you type.</p>
+      <h2>
+        <button type="button" class="collapse-toggle" id="not-to-do-toggle" aria-expanded="false">
+          <span>Not To Do Tasks Today</span>
+          <span id="not-to-do-chevron" aria-hidden="true">▸</span>
+        </button>
+      </h2>
+      <div id="not-to-do-body" style="display: none">
+        <textarea id="not-to-do-list" rows="3" placeholder="1.&#10;2.&#10;3."></textarea>
+        <p class="hint">Auto-saves as you type.</p>
+      </div>
     </section>
 
     <section class="panel" id="quote-panel" style="display: none">
@@ -442,6 +469,13 @@
     var spacerEl = document.getElementById("spacer");
     var taskListPanelEl = document.getElementById("task-list-panel");
     var notToDoPanelEl = document.getElementById("not-to-do-panel");
+    var notToDoToggleEl = document.getElementById("not-to-do-toggle");
+    var notToDoChevronEl = document.getElementById("not-to-do-chevron");
+    var notToDoBodyEl = document.getElementById("not-to-do-body");
+    var notToDoOpen = false;
+    // Whether the list had a written line at the last render; only a change
+    // re-applies the auto collapse, so a manual toggle survives other pushes.
+    var notToDoHadLines = false;
     var pairedDevicesPanelEl = document.getElementById("paired-devices-panel");
     var deviceListEl = document.getElementById("device-list");
     var syncMessageEl = document.getElementById("sync-message");
@@ -552,6 +586,20 @@
       }
     }
 
+    // Mirrors hasWrittenLine in src/routes/overlay/+page.svelte.
+    function hasWrittenLine(text) {
+      return (text || "").split("\n").some(function (line) {
+        return line.replace(/^\s*(?:(?:\d+[.)]|[-*•+]|\[[ xX]?\])\s*)*/, "") !== "";
+      });
+    }
+
+    function setNotToDoOpen(open) {
+      notToDoOpen = open;
+      notToDoBodyEl.style.display = open ? "" : "none";
+      notToDoChevronEl.textContent = open ? "▾" : "▸";
+      notToDoToggleEl.setAttribute("aria-expanded", String(open));
+    }
+
     function render() {
       devCloseEl.style.display = state.dev_mode ? "" : "none";
       renderPairedDevices();
@@ -617,6 +665,11 @@
       }
       if (document.activeElement !== notToDoListEl) {
         notToDoListEl.value = state.not_to_do_content;
+        var hasLines = hasWrittenLine(notToDoListEl.value);
+        if (hasLines !== notToDoHadLines) {
+          notToDoHadLines = hasLines;
+          setNotToDoOpen(hasLines);
+        }
       }
     }
 
@@ -637,6 +690,8 @@
         if (newSlot) {
           reflectionEl.value = "";
           breakitInputEl.value = "";
+          notToDoHadLines = hasWrittenLine(next.not_to_do_content);
+          setNotToDoOpen(notToDoHadLines);
         }
         render();
       } catch (e) {
@@ -693,6 +748,10 @@
         refreshDevicesEl.disabled = false;
         refreshDevicesEl.textContent = "Refresh";
       }, 8000);
+    });
+
+    notToDoToggleEl.addEventListener("click", function () {
+      setNotToDoOpen(!notToDoOpen);
     });
 
     devCloseEl.addEventListener("click", function () {
