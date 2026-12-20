@@ -8,7 +8,7 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [profile.release]
-strip = "debuginfo" # keeps the symbol table for Play Console native crash symbolication -- see CLAUDE.md "Known gotchas"
+strip = "debuginfo" # keeps the symbol table for Play Console native crash symbolication -- see docs/dev/gotchas.md "Known gotchas"
 lto = true
 codegen-units = 1
 panic = "abort"
@@ -68,7 +68,7 @@ snow = "0.9"
 # multiple connections to one file fine at this app's write volume.
 sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio"] }
 # Backs commands::fetch_quote (the configurable break-screen quote API, see
-# CLAUDE.md's "Quote API" section) -- used directly rather than through
+# docs/dev/quote-api.md's "Quote API" section) -- used directly rather than through
 # tauri-plugin-http, since that plugin's capability model expects a fixed URL
 # allowlist in capabilities/*.json and this feature's URL is user-supplied and
 # arbitrary. default-features=false drops reqwest's own TLS-backend default
@@ -76,7 +76,7 @@ sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio"] }
 # whatever else in the dependency tree already pulls one in.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 # crypto.rs: field-level encryption at rest for the three user-typed text
-# columns (see CLAUDE.md's "Encryption at rest"). XChaCha20-Poly1305 rather
+# columns (see docs/dev/encryption.md's "Encryption at rest"). XChaCha20-Poly1305 rather
 # than AES-256-GCM specifically for its 192-bit nonce: large enough to
 # generate fresh at random on every single call with no realistic collision
 # risk at any volume this app could produce, and therefore no shared counter
@@ -195,7 +195,7 @@ objc2-foundation = "0.3.2"
 # See the Windows block above for why the backend feature is explicit. macOS
 # Keychain is the one desktop store with real per-app access control -- but
 # that ACL is keyed to code identity, and this build is unsigned/ad-hoc
-# (see CLAUDE.md), so the grant can be dropped by a rebuild exactly the way
+# (see docs/dev/encryption.md), so the grant can be dropped by a rebuild exactly the way
 # the media-key TCC grant already is. crypto.rs's file fallback is what
 # keeps that from becoming a hard failure.
 keyring = { version = "3", features = ["apple-native"] }

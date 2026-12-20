@@ -1,6 +1,6 @@
 //! App lock: a numeric PIN (at least `MIN_PIN_DIGITS` digits) the user has to
 //! enter every time they come back to Reflectodoro from another app. See
-//! CLAUDE.md's "App lock (PIN)" section for the app-level summary.
+//! docs/dev/app-lock.md's "App lock (PIN)" section for the app-level summary.
 //!
 //! **What it is**: a privacy screen over the app's own UI, so someone handed
 //! an unlocked computer/phone can't read reflections, task lists, habits or

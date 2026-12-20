@@ -224,7 +224,7 @@ pub(crate) static BREAK_NOTIFICATION_PERSISTENT_ENABLED: AtomicBool = AtomicBool
 /// mid-break takes effect from the next break.
 pub(crate) static HIDE_OVERLAY_ON_CALL_ENABLED: AtomicBool = AtomicBool::new(true);
 
-/// Android only in effect (see CLAUDE.md's "Android" -- Night pause):
+/// Android only in effect (see docs/dev/android.md's "Android" -- Night pause):
 /// whether the scheduler auto-pauses Pomodoro mode for the duration of a
 /// configured overnight window. Backed by `app_setting.night_pause_enabled`;
 /// same load/push pattern as `HIDE_OVERLAY_ON_CALL_ENABLED`. Defaults to
@@ -769,7 +769,7 @@ async fn run_scheduler(app: AppHandle) {
                 slot.start_iso()
             );
             // Piggybacks P2P auto-sync (see p2p_sync.rs's maybe_auto_sync and
-            // CLAUDE.md's "P2P LAN sync") on this break-boundary wake, which
+            // docs/dev/p2p-sync.md's "P2P LAN sync") on this break-boundary wake, which
             // the app already incurs regardless of this feature -- no new
             // timer, wake lock, or foreground service. Fired outside the
             // POMODORO_ENABLED gate below so turning Pomodoro mode off
@@ -959,7 +959,7 @@ async fn run_scheduler(app: AppHandle) {
 // handler below) main window back. Errors are logged rather than silently
 // discarded (`let _ = ...`) because a failure here is otherwise invisible:
 // exactly the "no thrown error visible to the user" failure mode this
-// codebase has already hit twice (see CLAUDE.md's Known gotchas).
+// codebase has already hit twice (see docs/dev/gotchas.md's Known gotchas).
 //
 // macOS-only: `window.show()`/`set_focus()` alone can fail to visually raise
 // the window if the whole app (NSApp), not just this window, is inactive --
@@ -1209,7 +1209,7 @@ pub fn run() {
                 // active file or the most recent archive, while keeping
                 // each individual file small enough to paste into a
                 // conversation whole -- 11 files at this cap span roughly
-                // 1-2 weeks of retained history. See CLAUDE.md's
+                // 1-2 weeks of retained history. See docs/dev/logging.md's
                 // "Debugging from production logs".
                 .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(10))
                 .max_file_size(50_000)
@@ -1418,7 +1418,7 @@ pub fn run() {
                 // Diagnostic only, for cross-checking reports of the main
                 // window rendering the wrong light/dark theme on macOS
                 // (app.css's `prefers-color-scheme` is expected to track
-                // this live with no app code involved -- see CLAUDE.md).
+                // this live with no app code involved -- see docs/dev/theme.md).
                 // Logging it once at cold start makes a future report
                 // provable from the log file instead of anecdotal.
                 #[cfg(target_os = "macos")]

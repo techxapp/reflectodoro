@@ -1,5 +1,5 @@
 // Allowlist HTML sanitizer for the Quote API attribution field (see
-// CLAUDE.md's "Quote API (end-of-break panel)"). This is the one place in
+// docs/dev/quote-api.md's "Quote API (end-of-break panel)"). This is the one place in
 // the app that renders user-configured content as HTML rather than plain
 // text -- everywhere else, including the quote text itself, is deliberately
 // escaped/textContent-only (see native_overlay.html's own comment on that).

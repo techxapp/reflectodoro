@@ -163,7 +163,7 @@ pub fn legacy_migrations() -> Vec<Migration> {
             // Backfills rows written before the fix that changed
             // reflection.slot_start_at's meaning from "start of the break
             // slot" (:25/:55) to "start of the work slot the break follows"
-            // (:00/:30) -- see CLAUDE.md's Data model. Without this, old rows
+            // (:00/:30) -- see docs/dev/data-model.md's Data model. Without this, old rows
             // never match the new coverage-check anchor findMissedSlots
             // uses, so every future submit walks the full missed-slot
             // lookback cap treating already-reflected history as uncovered.
@@ -282,7 +282,7 @@ pub fn legacy_migrations() -> Vec<Migration> {
             // exists (an INSERT ... WHERE NOT EXISTS per row), so re-importing
             // the same export twice no longer duplicates every session. This
             // index is what keeps that per-row NOT EXISTS check fast on a
-            // table documented (see CLAUDE.md) as likely to become the
+            // table documented (see docs/dev/data-model.md) as likely to become the
             // largest by row count.
             //
             // Deliberately NOT UNIQUE: a genuine duplicate could already
@@ -458,7 +458,7 @@ pub fn legacy_migrations() -> Vec<Migration> {
             version: 23,
             // Changes wellness_check's four boolean columns from INTEGER to
             // TEXT so they can hold crypto.rs's 'enc1:'-prefixed ciphertext --
-            // see CLAUDE.md's "Encryption at rest". This migration only
+            // see docs/dev/encryption.md's "Encryption at rest". This migration only
             // changes storage type; it does not itself encrypt anything.
             // Existing values are cast to their plain-text '0'/'1' string
             // form here, and crypto::run_encryption_migration_after_db_ready
@@ -499,7 +499,7 @@ pub fn legacy_migrations() -> Vec<Migration> {
         Migration {
             version: 24,
             // screen_time_session's app_id/display_name become crypto.rs's
-            // usual 'enc1:'-prefixed ciphertext (see CLAUDE.md's "Encryption
+            // usual 'enc1:'-prefixed ciphertext (see docs/dev/encryption.md's "Encryption
             // at rest") -- a fresh random nonce every time, so the same
             // plaintext never encrypts to the same value twice. That breaks
             // both getScreenTimeForDate's GROUP BY and import.rs's
@@ -534,7 +534,7 @@ pub fn legacy_migrations() -> Vec<Migration> {
         Migration {
             version: 25,
             // Backs the Entries page's "Bulk edit reflections" -> Prefill
-            // feature (see CLAUDE.md's "Bulk-editing reflections by time
+            // feature (see docs/dev/entries.md's "Bulk-editing reflections by time
             // range"): named presets a user can save once (a time range +
             // text) and reapply to the bulk-edit fields instead of retyping
             // them every time for a recurring routine (sleep, lunch, ...).
@@ -589,7 +589,7 @@ pub fn legacy_migrations() -> Vec<Migration> {
         Migration {
             version: 27,
             // Per-device opt-in for automatic P2P sync (see p2p_sync.rs's
-            // maybe_auto_sync and CLAUDE.md's "P2P LAN sync"). Local to each
+            // maybe_auto_sync and docs/dev/p2p-sync.md's "P2P LAN sync"). Local to each
             // side's own copy of the pairing record, same as last_sync_at --
             // never included in the sync payload, so device A's opt-in
             // choice never dictates device B's. Defaults off, matching
@@ -605,7 +605,7 @@ pub fn legacy_migrations() -> Vec<Migration> {
             version: 28,
             // Replaces P2P sync's timestamp delta cursor with a device-local
             // monotonic `rev` counter on every synced table (see p2p_sync.rs's
-            // build_delta_payload and CLAUDE.md's "P2P LAN sync").
+            // build_delta_payload and docs/dev/p2p-sync.md's "P2P LAN sync").
             //
             // Why: reflection.created_at/updated_at are encrypted at rest as
             // of this release (crypto.rs), and random-nonce ciphertext can't

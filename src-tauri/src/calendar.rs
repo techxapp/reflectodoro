@@ -1,5 +1,5 @@
 //! Upcoming calendar events for the home window's "Upcoming events" card (see
-//! CLAUDE.md's "Calendar events").
+//! docs/dev/calendar.md's "Calendar events").
 //!
 //! Sources are plain iCalendar (ICS) feeds fetched over HTTPS: a user's
 //! Google Calendar "Secret address in iCal format" for personal events, and

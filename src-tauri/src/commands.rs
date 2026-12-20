@@ -382,7 +382,7 @@ pub struct SnoozeInfo {
 /// silently resetting to enabled. Known accepted limitation: nothing
 /// proactively flips things back if the process is never relaunched before
 /// the resume time passes -- it's corrected lazily, next process start (see
-/// CLAUDE.md's Android section).
+/// docs/dev/android.md's Android section).
 #[tauri::command]
 pub fn snooze_pomodoro(app: AppHandle, minutes: u32) -> SnoozeInfo {
     let minutes = minutes.clamp(SNOOZE_MIN_MINUTES, SNOOZE_MAX_MINUTES);
@@ -394,7 +394,7 @@ pub fn snooze_pomodoro(app: AppHandle, minutes: u32) -> SnoozeInfo {
 /// `snooze_pomodoro` (the user picking a duration from the main window's
 /// dropdown) and by `run_scheduler`'s night-pause trigger (the scheduler
 /// arming one for the user at the start of their configured overnight
-/// window -- see CLAUDE.md's "Android" / Night pause). Night pause
+/// window -- see docs/dev/android.md's "Android" / Night pause). Night pause
 /// deliberately reuses this whole mechanism rather than having its own:
 /// the wall-clock auto-resume poll, the main window's dropdown/"Resumes at"
 /// hint, the Android SharedPreferences persistence, and `.setup()`'s
@@ -516,7 +516,7 @@ fn require_json_extension(path: &str) -> Result<(), String> {
 /// than tauri-plugin-fs: app-defined commands need no capability entry at
 /// all, sidestepping that plugin's path-scope config entirely (the same
 /// class of silent-permission trap already hit twice with sql/window
-/// capabilities -- see CLAUDE.md). The path always comes from the native
+/// capabilities -- see docs/dev/gotchas.md). The path always comes from the native
 /// dialog picker, not arbitrary user text input -- but that's a frontend
 /// convention, not something enforced here structurally, and this
 /// deliberately sidesteps tauri-plugin-fs's own path scoping. Combined with
@@ -790,7 +790,7 @@ pub fn get_hostname() -> String {
 /// `NativeBridgePlugin.kt::getDeviceName`. Previously always returned ""
 /// here (no Android arm existed at all), which meant device_name stayed
 /// empty forever on Android -- see p2p_sync.rs's "P2P LAN sync" section in
-/// CLAUDE.md for where a blank device_name actually showed up (the paired
+/// docs/dev/p2p-sync.md for where a blank device_name actually showed up (the paired
 /// devices list falling back to a raw device_id).
 #[cfg(target_os = "android")]
 #[tauri::command]
@@ -967,7 +967,7 @@ pub fn set_hide_overlay_on_call_enabled(enabled: bool) {
 }
 
 /// Mirrors `app_setting.night_pause_enabled`/`night_pause_start_minutes`/
-/// `night_pause_end_minutes` (see CLAUDE.md's "Android" -- Night pause).
+/// `night_pause_end_minutes` (see docs/dev/android.md's "Android" -- Night pause).
 /// Snake_case fields, no camelCase rename -- matches `SnoozeInfo`'s
 /// convention, read directly on the frontend.
 #[derive(Clone, serde::Serialize)]
@@ -999,7 +999,7 @@ pub fn set_night_pause_config(enabled: bool, start_minutes: u32, end_minutes: u3
 }
 
 /// Mirrors `app_setting.auto_pause_on_wake_enabled`/`..._off_minutes`/
-/// `..._remaining_minutes`/`..._pause_minutes` (see CLAUDE.md's "Auto-pause
+/// `..._remaining_minutes`/`..._pause_minutes` (see docs/dev/scheduling.md's "Auto-pause
 /// on wake"). Snake_case fields, no camelCase rename -- same convention as
 /// `NightPauseConfig`/`SnoozeInfo`, read directly on the frontend.
 #[derive(Clone, serde::Serialize)]
@@ -1058,7 +1058,7 @@ pub fn dev_force_close(app: AppHandle, state: State<AppState>) -> Result<(), Str
 
 /// The end-of-break "quote" panel's endpoint fetch. `url` is whatever the
 /// user configured in Settings (app_setting.quote_api_url) -- arbitrary and
-/// third-party, this app's first such outbound call (see CLAUDE.md's "Quote
+/// third-party, this app's first such outbound call (see docs/dev/quote-api.md's "Quote
 /// API" section for why this goes through reqwest directly rather than
 /// tauri-plugin-http). The parse is best-effort: most public quote APIs
 /// return JSON under one of a handful of common field names, or an array
@@ -1140,7 +1140,7 @@ pub fn default_llm_summary_system_prompt() -> String {
 /// (`choices[0].message.content`) is a fixed, well-known contract both
 /// Ollama's and LM Studio's OpenAI-compatible servers implement, so a
 /// mismatch is treated as a real error rather than falling back to raw text.
-/// Never logs `content` or the response body -- see CLAUDE.md's "Debugging
+/// Never logs `content` or the response body -- see docs/dev/logging.md's "Debugging
 /// from production logs": only the error class/status is logged on failure.
 #[tauri::command]
 pub async fn summarize_reflections(

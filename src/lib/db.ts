@@ -499,7 +499,7 @@ export interface WellnessCheckValues {
 
 /** Saves a wellness check-in keyed directly on the work slot it's about
  * (`slotStartIso`, the same value as `reflection.slot_start_at`) rather than
- * a `reflection.id` FK -- see CLAUDE.md's "Data model" for why
+ * a `reflection.id` FK -- see docs/dev/data-model.md's "Data model" for why
  * `wellness_check.reflection_id` was replaced with `slot_start_at`:
  * it lets Settings -> Data merge-mode import dedupe/collapse
  * on the slot directly instead of remapping a foreign key through every
@@ -550,7 +550,7 @@ export interface WellnessSummary {
  * after midnight stays filed under the pomodoro it was actually about
  * instead of leaking onto the next day and disagreeing with the reflections
  * shown beside it on the Entries page. No longer needs a JOIN to reflection
- * for this -- see CLAUDE.md's "Data model" on `wellness_check.slot_start_at`.
+ * for this -- see docs/dev/data-model.md's "Data model" on `wellness_check.slot_start_at`.
  *
  * The four boolean columns are ciphertext at rest (see "Encryption at
  * rest" above), so this can no longer let SQLite do the summing with
@@ -790,7 +790,7 @@ export async function bulkUpsertReflections(
 //
 // Named presets (a time range + text) a user can save once from the bulk-edit
 // fields above and reapply with one click instead of retyping the same range
-// for a recurring routine (sleep, lunch, ...). See CLAUDE.md's
+// for a recurring routine (sleep, lunch, ...). See docs/dev/entries.md's
 // "Bulk-editing reflections by time range" section.
 
 export interface BulkEditPreset {
@@ -891,7 +891,7 @@ export async function deleteBulkEditPreset(id: string): Promise<void> {
 
 // --- Habit tracker (Habits tab) -----------------------------------------
 //
-// See CLAUDE.md's "Habit tracker". Every user-chosen value -- names, emoji,
+// See docs/dev/habits.md's "Habit tracker". Every user-chosen value -- names, emoji,
 // colours, targets, log dates/times/notes and both timestamps -- is encrypted
 // at rest; only structural columns (ids, sort_order, archived, deleted, rev)
 // are plaintext. Because log dates are ciphertext, nothing here filters by
@@ -1623,7 +1623,7 @@ export async function loadAndSyncHideOverlayOnCallSetting(): Promise<boolean> {
 }
 
 // --- Android "night pause" (Settings) -----------------------------------
-// Android only in effect (see CLAUDE.md's "Android" -- Night pause). On by
+// Android only in effect (see docs/dev/android.md's "Android" -- Night pause). On by
 // default, window 22:00-08:00 (wraps midnight). Config only: the pause
 // itself is expressed through the ordinary snooze (run_scheduler arms one
 // until the window's end when it starts), so nothing here drives any
@@ -1693,7 +1693,7 @@ export async function loadAndSyncNightPauseConfig(): Promise<NightPauseConfig> {
 
 
 // --- Auto-pause on wake (Settings, desktop only in effect) -------------
-// Desktop only (see CLAUDE.md's "Auto-pause on wake"). On by default. If
+// Desktop only (see docs/dev/scheduling.md's "Auto-pause on wake"). On by default. If
 // waking from a real suspend/hibernate gap lands close enough to a grid
 // boundary, Pomodoro mode auto-pauses for a bit rather than immediately
 // dropping the user into a break (or the next work slot) they never chose
@@ -2433,7 +2433,7 @@ export async function exportAllData(includeSettings: boolean = true): Promise<Ex
     ),
   ]);
   // The export file is deliberately plaintext (a deliberate, documented
-  // decision -- see CLAUDE.md's "Encryption at rest"): it's a portability
+  // decision -- see docs/dev/encryption.md's "Encryption at rest"): it's a portability
   // format meant to be re-importable on another device, which holds an
   // entirely unrelated key, so shipping ciphertext would make it unreadable
   // everywhere including here. Encryption protects the live pomodoro.db, not
@@ -2894,7 +2894,7 @@ export async function importData(
 // Thin invoke() wrappers around p2p_sync.rs -- all the actual pairing/sync
 // logic (SPAKE2 handshake, Noise-encrypted transport, delta queries, merge)
 // lives in Rust; this module just gives the Settings UI typed calls. See
-// CLAUDE.md's "P2P LAN sync" section for the full design.
+// docs/dev/p2p-sync.md's "P2P LAN sync" section for the full design.
 
 export interface DiscoveredDevice {
   deviceId: string;
@@ -3002,7 +3002,7 @@ export async function setDeviceAutoSyncEnabled(deviceId: string, enabled: boolea
 
 /** Fire-and-forget: asks Rust to attempt an auto-sync check right now
  * (same maybe_auto_sync logic the break-boundary trigger uses), for the
- * window-focus trigger -- see CLAUDE.md's "P2P LAN sync". */
+ * window-focus trigger -- see docs/dev/p2p-sync.md's "P2P LAN sync". */
 export async function attemptAutoSync(): Promise<void> {
   await invoke("attempt_auto_sync");
 }

@@ -1,6 +1,6 @@
 //! Field-level encryption at rest for the user's own typed content --
 //! `reflection.text`, `daily_task_list.content`, and `not_to_do_list.content`
-//! (see CLAUDE.md's "Encryption at rest" for the scope and threat model),
+//! (see docs/dev/encryption.md's "Encryption at rest" for the scope and threat model),
 //! plus `reflection.created_at`/`updated_at`: those carry no prose, but a
 //! plaintext edit timestamp leaks when the user is awake and working, which
 //! is exactly the kind of inference the rest of this module exists to
@@ -181,7 +181,7 @@ impl FieldCipher {
     }
 
     /// Deterministic "blind index" for `screen_time_session.app_id` (see
-    /// CLAUDE.md's "Encryption at rest"): the same input always produces the
+    /// docs/dev/encryption.md's "Encryption at rest"): the same input always produces the
     /// same output under one device's key, which is what lets
     /// `getScreenTimeForDate`'s `GROUP BY` and `import.rs`'s duplicate check
     /// keep working in SQL once `app_id` itself is random-nonce ciphertext

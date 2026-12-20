@@ -1,0 +1,3 @@
+# docs/ is the GitHub Pages root. dev/ holds developer notes, not site pages.
+exclude:
+  - dev

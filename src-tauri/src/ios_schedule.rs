@@ -4,7 +4,7 @@
 //! notifications, and a Live Activity shows the countdown on the Lock Screen /
 //! Dynamic Island. Opening the app during a break then shows the ordinary
 //! overlay. If the user never opens the app, nothing enforces the break -- a
-//! platform ceiling (see CLAUDE.md's "iOS").
+//! platform ceiling (see docs/dev/ios.md's "iOS").
 //!
 //! All bridge calls happen here, from `run_scheduler`'s loop on the async
 //! runtime, never from a command handler: synchronous commands run on the main

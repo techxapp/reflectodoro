@@ -22,7 +22,7 @@ use crate::db;
 // Serialize (as well as Deserialize) on the synced row types below: p2p_sync.rs
 // reuses these exact shapes to build its own delta payload (never including
 // ImportSettingRow/app_setting -- P2P sync deliberately never touches
-// settings, see CLAUDE.md's P2P LAN sync section), so both the file-based
+// settings, see docs/dev/p2p-sync.md's P2P LAN sync section), so both the file-based
 // import and the LAN sync path share one wire format for these tables.
 
 #[derive(Deserialize, Serialize, Clone)]
@@ -79,7 +79,7 @@ pub struct ImportScreenTimeSessionRow {
 }
 
 /// Backs the Entries page's "Bulk edit reflections" -> Prefill presets
-/// feature (see CLAUDE.md's "Bulk-editing reflections by time range"). `id`
+/// feature (see docs/dev/entries.md's "Bulk-editing reflections by time range"). `id`
 /// is a client-generated crypto.randomUUID() (db.ts), stable across devices,
 /// so both this and P2P sync (p2p_sync.rs) can merge by it directly instead
 /// of needing a natural-key dedupe the way `reflection`/`wellness_check` do.
@@ -94,7 +94,7 @@ pub struct ImportBulkEditPresetRow {
     pub updated_at: String,
 }
 
-/// A Habits-tab habit definition (CLAUDE.md's "Habit tracker"). Plaintext
+/// A Habits-tab habit definition (docs/dev/habits.md's "Habit tracker"). Plaintext
 /// on the wire and in export files; `import_habit_data` encrypts on the way
 /// in. A `deleted` row is a tombstone: its content fields arrive blank, and
 /// it always wins a merge so a delete can't be undone by a peer that still
@@ -452,7 +452,7 @@ pub(crate) async fn import_reflections(
 /// `(app_id, platform, device_name, started_at, ended_at)` already exists
 /// is skipped rather than duplicated (`display_name` deliberately excluded
 /// from the key -- it's a display-only label, not part of a session's
-/// identity, per CLAUDE.md's Screen time tracking section). Plain
+/// identity, per docs/dev/screen-time.md's Screen time tracking section). Plain
 /// `INSERT ... WHERE NOT EXISTS` rather than a `UNIQUE` constraint + `INSERT
 /// OR IGNORE`: a `UNIQUE` index would need a backfill migration to dedupe
 /// any rows a pre-fix double-import already wrote, and would also start
@@ -464,7 +464,7 @@ pub(crate) async fn import_reflections(
 ///
 /// The equality check itself compares `app_id_hash`, not `app_id`: since
 /// `app_id`/`display_name` are `crypto.rs`'s usual random-nonce ciphertext
-/// (see CLAUDE.md's "Encryption at rest"), the same plaintext never encrypts
+/// (see docs/dev/encryption.md's "Encryption at rest"), the same plaintext never encrypts
 /// to the same value twice, so a `WHERE app_id = ?` match would never fire
 /// even for a genuine re-import of the same file. `app_id_hash` is a
 /// deterministic HMAC-SHA256 "blind index" of `app_id` that exists
@@ -564,7 +564,7 @@ pub(crate) async fn import_screen_time_sessions(
 /// The dedupe itself never reads the four boolean values (only
 /// `created_at`), so encryption only touches the `incoming_wins` insert
 /// branch: `cipher` encrypts the incoming survivor's four values before they
-/// land in the DB (see CLAUDE.md's "Encryption at rest"). The
+/// land in the DB (see docs/dev/encryption.md's "Encryption at rest"). The
 /// existing-survivor branch never rewrites a row, so already-encrypted data
 /// at rest is left untouched.
 pub(crate) async fn import_wellness_checks(

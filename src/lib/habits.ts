@@ -1,4 +1,4 @@
-// Pure helpers for the Habits tab (see CLAUDE.md's "Habit tracker"). No
+// Pure helpers for the Habits tab (see docs/dev/habits.md's "Habit tracker"). No
 // Tauri or DB imports here on purpose: everything in this file is plain
 // computation over already-decrypted rows, so it can be exercised on its own.
 // Storage lives in db.ts.

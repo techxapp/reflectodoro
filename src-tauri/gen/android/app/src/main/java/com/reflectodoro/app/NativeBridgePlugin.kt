@@ -180,7 +180,7 @@ class NativeBridgePlugin(private val activity: Activity) : Plugin(activity) {
 
         // A second, independent Keystore key backing screen_time_session's
         // app_id_hash "blind index" (see crypto.rs's "Encryption at rest" /
-        // CLAUDE.md). Deliberately a separate alias, not fieldKey() reused:
+        // docs/dev/encryption.md). Deliberately a separate alias, not fieldKey() reused:
         // an Android Keystore key is typed to the algorithm/purpose it was
         // generated for, so the same AES-GCM key can't also be opened as an
         // HMAC key -- and even if the platform allowed it, reusing one raw
@@ -465,7 +465,7 @@ class NativeBridgePlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     /** Rust's blind-index call for screen_time_session.app_id (see
-     * crypto.rs's FieldCipher::blind_index_many and CLAUDE.md's "Encryption
+     * crypto.rs's FieldCipher::blind_index_many and docs/dev/encryption.md's "Encryption
      * at rest"). Deterministic by design -- the same input always produces
      * the same output under this key, which is exactly what backs
      * getScreenTimeForDate's GROUP BY and import.rs's duplicate check.
@@ -866,7 +866,7 @@ class NativeBridgePlugin(private val activity: Activity) : Plugin(activity) {
         // itself is async: registerService returning without an exception
         // only means the request was dispatched, not that the OS actually
         // registered it -- a silently-discarded callback result is exactly
-        // the class of bug CLAUDE.md's "Debugging from production logs"
+        // the class of bug docs/dev/logging.md's "Debugging from production logs"
         // section calls out (log both the attempt and its outcome).
         val listener = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(info: NsdServiceInfo) {

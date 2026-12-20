@@ -184,7 +184,7 @@
   <section class="card">
     <h2>Logs</h2>
     <p class="hint">
-      Export the app's log file to share with someone helping diagnose a problem. See CLAUDE.md's
+      Export the app's log file to share with someone helping diagnose a problem. See docs/dev/logging.md's
       "Debugging from production logs" for what's in it (none of your reflection text, wellness
       check-in answers, or Most Important Tasks / Not-To-Do list content is ever logged).
     </p>

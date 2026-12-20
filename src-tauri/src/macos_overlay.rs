@@ -247,7 +247,7 @@ pub fn cover_current_monitor(win: &WebviewWindow, hide_menu_bar_and_dock: bool) 
     if let Err(e) = win.set_position(Position::Physical(target_pos)) {
         log::warn!("macos_overlay::cover_current_monitor: set_position failed: {e:?}");
     }
-    // Logged as an outcome, not just an attempt (see CLAUDE.md's note on
+    // Logged as an outcome, not just an attempt (see docs/dev/logging.md's note on
     // silently-discarded Results): this is the pair that says whether the
     // overlay actually ended up covering the screen.
     log::info!(

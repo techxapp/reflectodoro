@@ -93,7 +93,7 @@
   // changed. That's invisible here, in whichever window has the edit, and
   // only shows up as *missing* content somewhere that does its own fresh
   // read, most consequentially the break overlay on its next open (see
-  // CLAUDE.md's "Debugging from production logs" -- this is exactly the
+  // docs/dev/logging.md's "Debugging from production logs" -- this is exactly the
   // silently-discarded-Result pattern it calls out). Surfacing it here, next
   // to the same hint that made the false promise, at least makes a failure
   // visible and diagnosable instead of a silent, unrecoverable data loss.
@@ -149,7 +149,7 @@
   // permanent Off -- snoozeInfo is what tells them apart).
   const pomodoroSelection = $derived(snoozeInfo ? String(snoozeInfo.minutes) : enabled ? "on" : "off");
   // A pause the user didn't pick from this dropdown -- in practice night
-  // pause, which arms one lasting until its window's end (see CLAUDE.md's
+  // pause, which arms one lasting until its window's end (see docs/dev/android.md's
   // "Android" / Night pause). Its duration won't match any fixed option, so
   // without surfacing it as an option of its own the <select> would render
   // with nothing selected while the pause is active.

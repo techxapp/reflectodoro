@@ -117,7 +117,7 @@ class BreakAlarmReceiver : BroadcastReceiver() {
     // use" rule (see BreakScheduling.kt's postBreakNotification doc
     // comment), limited to this one recovery case: the process was
     // killed (most commonly by an OEM battery/process manager -- see
-    // CLAUDE.md) badly enough that even the foreground service didn't
+    // docs/dev/android.md) badly enough that even the foreground service didn't
     // survive to show the real break/overlay UI, so there is no other
     // way back in short of the user noticing and tapping the wake
     // notification above, possibly tens of minutes later. No

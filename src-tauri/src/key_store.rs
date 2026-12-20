@@ -1,5 +1,5 @@
 //! Where the desktop at-rest key (see crypto.rs) lives, and the user-facing
-//! controls over that: CLAUDE.md's "Encryption at rest" -> "Key storage".
+//! controls over that: docs/dev/encryption.md's "Encryption at rest" -> "Key storage".
 //!
 //! Two places, exactly one of which holds the key at a time:
 //! - **The OS vault** (Keychain / Credential Manager / Secret Service, via

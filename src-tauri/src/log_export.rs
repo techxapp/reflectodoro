@@ -1,5 +1,5 @@
 //! Backs the About page's log-export controls -- handing the on-disk log
-//! file(s) (see CLAUDE.md's "Debugging from production logs") to a
+//! file(s) (see docs/dev/logging.md's "Debugging from production logs") to a
 //! destination the user picked via the native save dialog, without them
 //! needing to know Tauri's `app_log_dir()` location for their OS.
 //!

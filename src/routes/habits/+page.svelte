@@ -1,6 +1,6 @@
 <script lang="ts">
   // Habits tab: track recurring personal events (periods, hair wash, ...)
-  // with per-habit history views. See CLAUDE.md's "Habit tracker". All rows
+  // with per-habit history views. See docs/dev/habits.md's "Habit tracker". All rows
   // are loaded once and decrypted in one batch (db.ts's getHabits/
   // getHabitLogs); every view below is derived client-side from them.
   import { onDestroy, onMount } from "svelte";

@@ -282,7 +282,7 @@ const FULL_SCHEMA_SQL: &str = r#"
 /// still needs its own one-shot pass, since `CREATE TABLE IF NOT EXISTS`
 /// skips a table that already exists in any shape.
 ///
-/// `habit`/`habit_log` back the Habits tab (CLAUDE.md's "Habit tracker").
+/// `habit`/`habit_log` back the Habits tab (docs/dev/habits.md's "Habit tracker").
 /// Every user-chosen value is ciphertext at rest (crypto.rs), including the
 /// dates: a plaintext `log_date` on a "Periods" habit would reconstruct a
 /// cycle from a stolen file. Only structural columns stay plaintext
@@ -368,7 +368,7 @@ pub(crate) const DEFAULT_QUOTE_API_ATTRIBUTION: &str =
     "Inspirational quotes provided by <a href=\"https://zenquotes.io/\" target=\"_blank\">ZenQuotes API</a>";
 
 /// Default system prompt for the Entries tab's "Summarize" button (see
-/// CLAUDE.md's "Daily reflection summary (local LLM)"). Single source of
+/// docs/dev/llm-summary.md's "Daily reflection summary (local LLM)"). Single source of
 /// truth -- `commands::summarize_reflections` falls back to this whenever
 /// the user's `llm_summary_system_prompt` override is blank, and Settings'
 /// placeholder/"Reset to default" fetch it live via

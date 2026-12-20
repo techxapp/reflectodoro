@@ -1,6 +1,6 @@
 //! P2P LAN device pairing + manual delta sync. Backs Settings' "Paired
 //! devices" list and "Import from device" dropdown+Sync button -- see
-//! CLAUDE.md's "P2P LAN sync" section for the full feature design. This
+//! docs/dev/p2p-sync.md's "P2P LAN sync" section for the full feature design. This
 //! module is the wire-level mechanics: LAN discovery, the pairing handshake,
 //! and the sync session itself.
 //!
@@ -44,7 +44,7 @@
 //!   responder knows which stored `shared_key` to use): a Noise `NNpsk0`
 //!   handshake keyed by that peer's stored key, then one JSON frame each way
 //!   (`SyncPayload`) carrying delta rows for the six synced tables --
-//!   `app_setting` is never included, by design (see CLAUDE.md). Both sides
+//!   `app_setting` is never included, by design (see docs/dev/p2p-sync.md). Both sides
 //!   apply the payload they receive via `import.rs`'s existing merge
 //!   functions, always in `ImportMode::Merge`.
 //!
@@ -157,7 +157,7 @@ struct PeerIdentity {
 }
 
 /// Never includes `app_setting` -- settings deliberately never sync between
-/// devices (see CLAUDE.md's P2P LAN sync section).
+/// devices (see docs/dev/p2p-sync.md's P2P LAN sync section).
 #[derive(Serialize, Deserialize, Default)]
 struct SyncPayload {
     reflection: Vec<import::ImportReflectionRow>,
@@ -312,7 +312,7 @@ fn platform_str() -> String {
 /// webview-boot round trip that this synchronous Rust setup path can easily
 /// win on a cold start. Confirmed live on a real Android device: the very
 /// first advertise_self attempt hit `SQLITE_CANTOPEN` (db file didn't exist
-/// yet) -- the same class of race CLAUDE.md already documents for
+/// yet) -- the same class of race docs/dev/overlay.md already documents for
 /// `breakit_config`'s cold-start config race, just one step earlier (the db
 /// file itself, not just a missing row). Every other `db::open_direct_pool`
 /// caller (import.rs's user-triggered import, this module's own
@@ -922,7 +922,7 @@ async fn build_delta_payload(app: &AppHandle, cursors: &SyncCursors) -> Result<(
     .await
     .map_err(|e| e.to_string())?;
     // app_id/display_name are crypto.rs's usual random-nonce ciphertext (see
-    // CLAUDE.md's "Encryption at rest") -- decrypted here, same as the other
+    // docs/dev/encryption.md's "Encryption at rest") -- decrypted here, same as the other
     // encrypted tables above, and never including app_id_hash: that column
     // is a blind index keyed to *this* device's own key, meaningless (and
     // potentially misleading, since two devices' hashes for the same app
@@ -1665,7 +1665,7 @@ fn min_auto_sync_gap() -> chrono::Duration {
 /// Attempts an automatic sync with every online, opted-in paired device,
 /// gated behind a cheap local existence check so a process with nothing
 /// opted in never performs the mDNS browse below (no network activity at
-/// all, just a local SQLite read) -- see CLAUDE.md's "P2P LAN sync" for the
+/// all, just a local SQLite read) -- see docs/dev/p2p-sync.md's "P2P LAN sync" for the
 /// full battery-cost reasoning. Called fire-and-forget from two wake-ups
 /// the app already incurs regardless of this feature: `run_scheduler`'s
 /// break-boundary phase transition (lib.rs) and the main window regaining

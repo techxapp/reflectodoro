@@ -233,7 +233,7 @@ fn hour_start(dt: DateTime<chrono::FixedOffset>) -> Option<DateTime<chrono::Fixe
 }
 
 /// Whether `now`'s minute-of-day falls inside the configured night-pause
-/// window `[start_minutes, end_minutes)`, e.g. 22:00-08:00 (see CLAUDE.md's
+/// window `[start_minutes, end_minutes)`, e.g. 22:00-08:00 (see docs/dev/android.md's
 /// "Android" -- Night pause). Handles the midnight-wrap case
 /// (`start_minutes > end_minutes`) the same way a plain range comparison
 /// can't -- membership there means "at or after start, OR before end".

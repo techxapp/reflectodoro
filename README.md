@@ -6,7 +6,7 @@ the end of every break, enforced via a hard-to-dismiss overlay. Built with Tauri
 [Download the latest build](https://github.com/techxapp/reflectodoro/releases/latest) &middot;
 [Project page](https://reflectodoro.droplee.com)
 
-See [CLAUDE.md](./CLAUDE.md) for architecture and data model.
+See [CLAUDE.md](./CLAUDE.md) for an overview and an index of the architecture docs in [docs/dev/](./docs/dev/), including the [data model](./docs/dev/data-model.md).
 
 ## Pre-requisite
 
@@ -32,7 +32,7 @@ npm run tauri android dev
 This launches the app in an Android emulator or a connected device over USB debugging.
 Some behavior is native-only and can't be exercised this way from a desktop emulator alone
 (the "Display over other apps" permission prompt, persistent break notifications, and audio
-focus pausing) — see [CLAUDE.md](./CLAUDE.md)'s "Android" section for how those work.
+focus pausing) — see [docs/dev/android.md](./docs/dev/android.md) for how those work.
 
 ### Run the iOS app in development
 
@@ -49,7 +49,7 @@ Apple Developer account yet, so the app isn't distributed — it's installed str
 Xcode with a free personal team, and those installs stop launching after 7 days. iOS also
 can't enforce a break the way the other platforms do (no drawing over other apps, no
 foreground scheduling), so it's notifications plus a Live Activity instead, with the overlay
-only appearing once the app is opened — see [CLAUDE.md](./CLAUDE.md)'s "iOS" section for the
+only appearing once the app is opened — see [docs/dev/ios.md](./docs/dev/ios.md) for the
 full picture.
 
 ## Build a production installer
@@ -68,7 +68,7 @@ Gatekeeper will flag it on first launch — right-click the app and choose "Open
 `xattr -cr /Applications/Reflectodoro.app` in Terminal.
 
 The Linux build ships as a single `.AppImage` (not `.deb`/`.rpm`, so the app's built-in
-updater keeps working the same way it does on Windows/macOS — see CLAUDE.md). Make it
+updater keeps working the same way it does on Windows/macOS — see [docs/dev/deferred.md](./docs/dev/deferred.md)). Make it
 executable before first run (`chmod +x Reflectodoro*.AppImage`); some distros also need
 `libfuse2` installed for the AppImage runtime to mount itself. Note the tray icon needs the AppIndicator/KStatusNotifierItem extension to
 appear at all on a vanilla GNOME (especially under Wayland) — KDE/XFCE work out of the
@@ -85,7 +85,7 @@ your own keystore and to set `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD
 npm run tauri android build -- --apk --split-per-abi --target aarch64 armv7
 ```
 
-Produces APKs under `src-tauri/gen/android/app/build/outputs/apk/`. — see [CLAUDE.md](./CLAUDE.md)'s "Android" section fro more details.
+Produces APKs under `src-tauri/gen/android/app/build/outputs/apk/`. — see [docs/dev/android.md](./docs/dev/android.md) for more details.
 
 ## Recommended IDE Setup
 

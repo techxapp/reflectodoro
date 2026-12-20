@@ -342,7 +342,7 @@ fn drain_and_emit(app: &AppHandle) {
     if let Err(e) = app.emit(SESSION_BATCH_EVENT, &batch) {
         // Put them back rather than dropping them on the floor: an emit
         // failure here is exactly the silently-discarded-Result class of bug
-        // CLAUDE.md calls out, and the next tick can retry.
+        // docs/dev/logging.md calls out, and the next tick can retry.
         log::error!("screen_time: failed to emit {count} buffered session(s), re-queueing: {e:?}");
         let mut pending = PENDING_FLUSH.lock().unwrap();
         pending.splice(0..0, batch);

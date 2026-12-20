@@ -3,7 +3,7 @@
 //! logs (log_export.rs), for someone helping diagnose a platform-specific
 //! issue (a display-scaling problem, the macOS Space/fullscreen bugs, the
 //! Linux X11-vs-Wayland gap, ...). Deliberately narrow: no app settings, no
-//! user content -- see CLAUDE.md's "Debugging from production logs" for the
+//! user content -- see docs/dev/logging.md's "Debugging from production logs" for the
 //! same "never log user content" property this follows.
 //!
 //! Same `std::fs` + extension-check pattern as log_export.rs (reuses its
