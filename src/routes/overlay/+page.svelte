@@ -47,6 +47,8 @@
   let hasPrefill = $state(false);
   let breakitInput = $state("");
   let breakitShake = $state(false);
+  // The early-exit code section starts collapsed on every break.
+  let breakitOpen = $state(false);
   let taskListContent = $state("");
   let notToDoContent = $state("");
   // Not To Do panel collapse. Set when the list is loaded rather than derived
@@ -436,6 +438,7 @@
       );
       if (overlayState.current_slot_start !== prevSlot) {
         breakitInput = "";
+        breakitOpen = false;
         saveError = null;
         showEscapeHatch = false;
         mediaControlSent = null;
@@ -615,25 +618,38 @@
         {:else if overlayState?.breakit_limit_reached}
           <p class="hint">Emergency exit limit reached for today. Please wait for the timer instead.</p>
         {:else}
-          <label for="breakit-field">To close this window early, type this code and press Enter</label>
-          <p class="challenge">{overlayState?.breakit_challenge ?? ""}</p>
-          <input
-            id="breakit-field"
-            type="text"
-            autocomplete="off"
-            spellcheck="false"
-            enterkeyhint="done"
-            class:shake={breakitShake}
-            bind:value={breakitInput}
-            onkeydown={onBreakitKeydown}
-            onpaste={blockPaste}
-            ondrop={blockDrop}
-            oncontextmenu={blockContextMenu}
-            onfocus={scrollFieldIntoView}
-            placeholder="type the code above, then press Enter"
-          />
+          <button
+            type="button"
+            class="collapse-toggle"
+            aria-expanded={breakitOpen}
+            onclick={() => (breakitOpen = !breakitOpen)}
+          >
+            <span>Close this window early</span>
+            <span aria-hidden="true">{breakitOpen ? "▾" : "▸"}</span>
+          </button>
+          {#if breakitOpen}
+            <label for="breakit-field">Type this code and press Enter</label>
+            <p class="challenge">{overlayState?.breakit_challenge ?? ""}</p>
+            <input
+              id="breakit-field"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              enterkeyhint="done"
+              class:shake={breakitShake}
+              bind:value={breakitInput}
+              onkeydown={onBreakitKeydown}
+              onpaste={blockPaste}
+              ondrop={blockDrop}
+              oncontextmenu={blockContextMenu}
+              onfocus={scrollFieldIntoView}
+              placeholder="type the code above, then press Enter"
+            />
+          {/if}
         {/if}
-        <p class="hint">Reflection is still required either way.</p>
+        {#if breakitOpen || overlayState?.breakit_matched || overlayState?.breakit_limit_reached}
+          <p class="hint">Reflection is still required either way.</p>
+        {/if}
       </div>
     </section>
 
@@ -918,61 +934,6 @@
     color: inherit;
   }
 
-  /* Large displays: the fixed small type/padding left the content floating in
-     a sea of margin, so scale it up. Deliberately min-width only, so phones
-     and small windows keep the base sizes (and the max-width: 600px block
-     below still wins there). */
-  @media (min-width: 1200px) {
-    .grid,
-    .side-col,
-    .main-col {
-      gap: 18px;
-    }
-
-    .panel {
-      padding: 18px 40px;
-    }
-
-    .timer {
-      font-size: 17px;
-    }
-
-    h1 {
-      font-size: 28px;
-    }
-
-    h2 {
-      font-size: 19px;
-    }
-
-    label {
-      font-size: 15px;
-    }
-
-    textarea,
-    input {
-      font-size: 16px;
-      padding: 12px 14px;
-    }
-
-    button {
-      font-size: 16px;
-      padding: 12px 22px;
-    }
-
-    .challenge {
-      font-size: 24px;
-    }
-
-    .hint {
-      font-size: 14px;
-    }
-
-    .hint.coming-next {
-      font-size: 16px;
-    }
-  }
-
   @media (max-width: 600px) {
     .grid {
       grid-template-columns: 1fr;
@@ -1040,8 +1001,17 @@
 
   .breakit {
     margin-top: 24px;
-    padding-top: 20px;
+    padding-top: 14px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .breakit .collapse-toggle {
+    font-size: 13px;
+    opacity: 0.8;
+  }
+
+  .breakit label {
+    margin-top: 12px;
   }
 
   label {
@@ -1124,6 +1094,63 @@
     }
     75% {
       transform: translateX(6px);
+    }
+  }
+
+  /* Large displays: the fixed small type/padding left the content floating in
+     a sea of margin, so scale it up. Deliberately min-width only, so phones
+     and small windows keep the base sizes. Must stay at the end of this
+     stylesheet: these selectors match the base rules' specificity, so any
+     base rule placed after it silently wins. */
+  @media (min-width: 1200px) {
+    .grid,
+    .side-col,
+    .main-col {
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 18px 40px;
+    }
+
+    .timer {
+      font-size: 17px;
+    }
+
+    h1 {
+      font-size: 28px;
+    }
+
+    h2 {
+      font-size: 19px;
+    }
+
+    label,
+    .breakit .collapse-toggle {
+      font-size: 15px;
+    }
+
+    textarea,
+    input {
+      font-size: 16px;
+      padding: 12px 14px;
+    }
+
+    button {
+      font-size: 16px;
+      padding: 12px 22px;
+    }
+
+    .challenge {
+      font-size: 24px;
+    }
+
+    .hint {
+      font-size: 14px;
+    }
+
+    .hint.coming-next {
+      font-size: 16px;
     }
   }
 </style>

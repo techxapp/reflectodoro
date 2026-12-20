@@ -161,7 +161,7 @@
 
   .breakit {
     margin-top: 24px;
-    padding-top: 20px;
+    padding-top: 14px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
@@ -200,6 +200,15 @@
     color: inherit;
     font: inherit;
     text-align: left;
+  }
+
+  .breakit button.collapse-toggle {
+    font-size: 13px;
+    opacity: 0.8;
+  }
+
+  .breakit label {
+    margin-top: 12px;
   }
 
   .panel-header {
@@ -310,14 +319,20 @@
 
       <div class="breakit">
         <div id="breakit-pending">
-          <label for="breakit-input">To close this window early, type this code and press Enter</label>
-          <p class="challenge" id="challenge"></p>
-          <input id="breakit-input" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done"
-            placeholder="type the code above, then press Enter" />
+          <button type="button" class="collapse-toggle" id="breakit-toggle" aria-expanded="false">
+            <span>Close this window early</span>
+            <span id="breakit-chevron" aria-hidden="true">▸</span>
+          </button>
+          <div id="breakit-body" style="display: none">
+            <label for="breakit-input">Type this code and press Enter</label>
+            <p class="challenge" id="challenge"></p>
+            <input id="breakit-input" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done"
+              placeholder="type the code above, then press Enter" />
+          </div>
         </div>
         <p id="breakit-matched" class="hint ok" style="display:none">Code matched.</p>
         <p id="breakit-limit-reached" class="hint" style="display:none">Emergency exit limit reached for today. Please wait for the timer instead.</p>
-        <p class="hint">Reflection is still required either way.</p>
+        <p id="breakit-required" class="hint" style="display:none">Reflection is still required either way.</p>
       </div>
     </section>
 
@@ -460,6 +475,11 @@
     var breakitMatchedEl = document.getElementById("breakit-matched");
     var breakitLimitReachedEl = document.getElementById("breakit-limit-reached");
     var challengeEl = document.getElementById("challenge");
+    var breakitToggleEl = document.getElementById("breakit-toggle");
+    var breakitChevronEl = document.getElementById("breakit-chevron");
+    var breakitBodyEl = document.getElementById("breakit-body");
+    var breakitRequiredEl = document.getElementById("breakit-required");
+    var breakitOpen = false;
     var promptHeadingEl = document.getElementById("prompt-heading");
     var clockEl = document.getElementById("clock");
     var timerEl = document.getElementById("timer");
@@ -600,6 +620,19 @@
       notToDoToggleEl.setAttribute("aria-expanded", String(open));
     }
 
+    function renderBreakitRequired() {
+      var show = breakitOpen || state.breakit_matched || state.breakit_limit_reached;
+      breakitRequiredEl.style.display = show ? "" : "none";
+    }
+
+    function setBreakitOpen(open) {
+      breakitOpen = open;
+      breakitBodyEl.style.display = open ? "" : "none";
+      breakitChevronEl.textContent = open ? "▾" : "▸";
+      breakitToggleEl.setAttribute("aria-expanded", String(open));
+      renderBreakitRequired();
+    }
+
     function render() {
       devCloseEl.style.display = state.dev_mode ? "" : "none";
       renderPairedDevices();
@@ -642,6 +675,7 @@
       breakitPendingEl.style.display = (state.breakit_matched || state.breakit_limit_reached) ? "none" : "";
       breakitMatchedEl.style.display = state.breakit_matched ? "" : "none";
       breakitLimitReachedEl.style.display = (!state.breakit_matched && state.breakit_limit_reached) ? "" : "none";
+      renderBreakitRequired();
 
       if (pendingBreakitCheck) {
         pendingBreakitCheck = false;
@@ -690,6 +724,7 @@
         if (newSlot) {
           reflectionEl.value = "";
           breakitInputEl.value = "";
+          setBreakitOpen(false);
           notToDoHadLines = hasWrittenLine(next.not_to_do_content);
           setNotToDoOpen(notToDoHadLines);
         }
@@ -748,6 +783,10 @@
         refreshDevicesEl.disabled = false;
         refreshDevicesEl.textContent = "Refresh";
       }, 8000);
+    });
+
+    breakitToggleEl.addEventListener("click", function () {
+      setBreakitOpen(!breakitOpen);
     });
 
     notToDoToggleEl.addEventListener("click", function () {
