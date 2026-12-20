@@ -157,7 +157,7 @@
       white-space: nowrap;
     }
     :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 8px; }
-    .wrap { width: 85%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+    .wrap { width: 90%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
     section { scroll-margin-top: 84px; }
     .skip {
       position: absolute; left: -9999px; top: 0; z-index: 100;
@@ -546,6 +546,16 @@
       color: var(--brand); margin-bottom: 3px;
     }
     .benefit-extra cite { font-style: normal; font-weight: 600; color: var(--text); }
+
+    /* ============ show more (card grids, tables and FAQ on small screens) ============ */
+    /* .collapsed is only set by script (single-column grid, or a table or FAQ on a
+       small screen), so without JS everything stays visible. */
+    .collapsed > .card:nth-child(n+4),
+    .collapsed > tr:nth-child(n+4),
+    .collapsed > .faq-item:nth-child(n+4) { display: none; }
+    .support-table tbody.collapsed tr:nth-child(3) td { border-bottom: none; }
+    .btn.show-more { display: flex; width: fit-content; margin: 18px auto 0; }
+    .btn.show-more[hidden] { display: none; }
 
     /* ============ screenshots ============ */
     .shots-wrap { position: relative; max-width: 860px; margin: 0 auto; }
@@ -937,19 +947,17 @@
             <div class="step reveal">
               <div class="step-n">2</div>
               <h3>The break screen takes over</h3>
-              <p>A fullscreen, always-on-top window appears. The close button is intercepted, and on Windows
-                 and Linux/X11 even Alt+Tab is suppressed while it's up.</p>
-              <div class="kbd-row">
+              <p>A non-closable, always-on-top window appears during break time.</p>
+              <!-- <div class="kbd-row">
                 <span class="kbd struck">Alt + F4</span>
                 <span class="kbd struck">Alt + Tab</span>
                 <span class="kbd struck">Win</span>
-              </div>
+              </div> -->
             </div>
             <div class="step reveal">
               <div class="step-n">3</div>
               <h3>Reflect your way out</h3>
-              <p>Write what you actually did. In a hurry? Type the random on-screen code to end the break
-                 early &mdash; you still have to write the reflection.</p>
+              <p>Write what you actually did to end break screen.
               <div class="kbd-row">
                 <span class="kbd">time up</span>
                 <span class="kbd">+</span>
@@ -960,7 +968,7 @@
             <div class="step reveal">
               <div class="step-n">4</div>
               <h3>Wellness check-in</h3>
-              <p>Quick toggle whether you completed intended tasks in break &mdash; 
+              <p>Quick toggle whether you actually used break for health benefits &mdash; 
                 Water, Exercise, Relax eyes.
               </p>
             </div>
@@ -1001,95 +1009,6 @@
             <div class="carousel-dots" id="carouselDots"></div>
           </div>
           <p class="shot-caption" id="shotCaption"></p>
-        </div>
-      </section>
-
-      <!-- ============ features ============ -->
-      <section class="section" id="features">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <span class="eyebrow">Features</span>
-            <h2>Small app. Stubborn on purpose.</h2>
-            <p>Everything below runs locally on your machine &mdash; there is no server, no account.</p>
-          </div>
-
-          <div class="bento">
-
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#9202;</div>
-              <h3>Wall-clock breaks</h3>
-              <p>Work and break slots land on fixed clock boundaries, so your breaks are predictable and easy to
-                 plan around.</p>
-            </div>
-
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#128274;</div>
-              <h3>No free pass</h3>
-              <p>The break screen can't be dismissed directly. You have to write what you did <em>and</em> wait
-                 out the break.</p>
-            </div>
-
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#9889;</div>
-              <h3>Emergency exit challenge</h3>
-              <p>Need out early? Type a freshly generated random string shown on screen.</p>
-            </div>
-
-            
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#127793;</div>
-              <h3>Wellness check</h3>
-              <p>A quick end-of-break check-in for the things you skip when heads-down: eyes rested, stretched,
-                 water, washroom.</p>
-            </div>
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#128221;</div>
-              <h3>Most Important Tasks</h3>
-              <p>Capture today's must-do list &mdash; plus an explicit &ldquo;not to do&rdquo; list &mdash; shared between the
-                 main window and the break screen.</p>
-            </div>
-
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#9208;&#65039;</div>
-              <h3>Auto-pause your media</h3>
-              <p>Music or a movie playing when the break starts? Reflectodoro pauses it, so you don't come back
-                 to spoilers.</p>
-            </div>
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#128187;</div>
-              <h3>Fully local &amp; private</h3>
-              <p>Every reflection lives in a SQLite file on your device with encryption at rest. No cloud, no account.  </p>
-            </div>
-
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#128241;</div>
-              <h3>Cross-platform</h3>
-              <p>One codebase, four signed builds &mdash; with a native break overlay and foreground scheduler on
-                 Android.</p>
-              <div class="plat-row">
-                <span class="plat-chip on">Windows</span>
-                <span class="plat-chip on">Linux</span>
-                <span class="plat-chip on">Android</span>
-                <span class="plat-chip on">macOS</span>
-                <span class="plat-chip">iOS &middot; planned</span>
-              </div>
-            </div>
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#128268;</div>
-              <h3>Custom API Support</h3>
-              <p>Point the break screen's quote panel at any API to show motivational quotes, word of the day,
-                 and more.</p>
-            </div>
-            <div class="card span-2 reveal">
-              <div class="ico" aria-hidden="true">&#128275;</div>
-              <h3>Open source</h3>
-              <p>The whole app is on GitHub and every release is built and published straight from GitHub
-                 Actions &mdash; you can read exactly what runs on your machine, or build it yourself.</p>
-              <div class="plat-row">
-                <a class="plat-chip on" href="https://github.com/techxapp/reflectodoro">View the source &rarr;</a>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -1191,6 +1110,97 @@
         </div>
       </section>
 
+
+      <!-- ============ features ============ -->
+      <section class="section" id="features">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="eyebrow">Features</span>
+            <h2>Small app. Stubborn on purpose.</h2>
+            <p>Everything below runs locally on your machine &mdash; there is no server, no account.</p>
+          </div>
+
+          <div class="bento">
+
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#9202;</div>
+              <h3>Wall-clock breaks</h3>
+              <p>Work and break slots land on fixed clock boundaries, so your breaks are predictable and easy to
+                 plan around.</p>
+            </div>
+
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#128274;</div>
+              <h3>No free pass</h3>
+              <p>The break screen can't be dismissed directly. You have to write what you did <em>and</em> wait
+                 out the break.</p>
+            </div>
+
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#9889;</div>
+              <h3>Emergency exit challenge</h3>
+              <p>Need out early? Type a freshly generated random string shown on screen.</p>
+            </div>
+
+            
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#127793;</div>
+              <h3>Wellness check</h3>
+              <p>A quick end-of-break check-in for the things you skip when heads-down: eyes rested, stretched,
+                 water, washroom.</p>
+            </div>
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#128221;</div>
+              <h3>Most Important Tasks</h3>
+              <p>Capture today's must-do list &mdash; plus an explicit &ldquo;not to do&rdquo; list &mdash; shared between the
+                 main window and the break screen.</p>
+            </div>
+
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#9208;&#65039;</div>
+              <h3>Auto-pause your media</h3>
+              <p>Music or a movie playing when the break starts? Reflectodoro pauses it, so you don't come back
+                 to spoilers.</p>
+            </div>
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#128187;</div>
+              <h3>Fully local &amp; private</h3>
+              <p>Every reflection lives in a SQLite file on your device with encryption at rest. No cloud, no account.  </p>
+            </div>
+
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#128241;</div>
+              <h3>Cross-platform</h3>
+              <p>One codebase, four signed builds &mdash; with a native break overlay and foreground scheduler on
+                 Android.</p>
+              <div class="plat-row">
+                <span class="plat-chip on">Windows</span>
+                <span class="plat-chip on">Linux</span>
+                <span class="plat-chip on">Android</span>
+                <span class="plat-chip on">macOS</span>
+                <span class="plat-chip">iOS &middot; planned</span>
+              </div>
+            </div>
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#128268;</div>
+              <h3>Custom API Support</h3>
+              <p>Point the break screen's quote panel at any API to show motivational quotes, word of the day,
+                 and more.</p>
+            </div>
+            <div class="card span-2 reveal">
+              <div class="ico" aria-hidden="true">&#128275;</div>
+              <h3>Open source</h3>
+              <p>The whole app is on GitHub and every release is built and published straight from GitHub
+                 Actions &mdash; you can read exactly what runs on your machine, or build it yourself.</p>
+              <div class="plat-row">
+                <a class="plat-chip on" href="https://github.com/techxapp/reflectodoro">View the source &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
       
 
       <!-- ============ platforms ============ -->
@@ -1326,7 +1336,7 @@
                 </tr>
                 <tr>
                   <td>Fixed Wall-clock slots (not a rolling timer)</td>
-                  <td class="yes">&#10003;<span class="table-note">Zero-config, Just install app and you are good to go.</span></td>
+                  <td class="yes">&#10003;<span class="table-note">Zero-config to start with, Just install app and you are good to go.</span></td>
                   <td class="no">&#10007;</td>
                   <td class="no">&#10007;</td>
                   <td class="no">&#10007;</td>
@@ -1583,7 +1593,7 @@
               <p>Capture app usage screen time.</p>
             </div>
             <div class="card reveal">
-              <span class="roadmap-badge">Planned</span>
+              <span class="roadmap-badge">In Progress</span>
               <h3>AI assistant &#129302;</h3>
               <p>Help documenting tasks, tracking progress, and summarizing your reflections.</p>
             </div>
@@ -1810,6 +1820,55 @@
             toggle(card);
           }
         });
+      });
+    })();
+
+    /* ---------- show 3 cards/rows/questions + "Show more" on small screens ---------- */
+    (function () {
+      var LIMIT = 3;
+      var narrow = window.matchMedia('(max-width: 980px)');
+      // Single column = a card fills the whole row. Don't count grid tracks: up to
+      // 980px .bento keeps two, with every card spanning both.
+      function singleColumn(grid) { return grid.firstElementChild.offsetWidth >= grid.clientWidth - 1; }
+      function smallScreen() { return narrow.matches; }
+
+      // `after` is the element the button follows: a table's scrolling wrapper, not its tbody.
+      function setup(list, after, applies) {
+        var extra = list.children.length - LIMIT;
+        if (extra <= 0) return;
+        var open = false;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-secondary btn-sm show-more';
+        list.id = list.id || list.closest('section').id + '-items';
+        btn.setAttribute('aria-controls', list.id);
+        after.parentNode.insertBefore(btn, after.nextSibling);
+
+        function update() {
+          var limited = applies(list);
+          list.classList.toggle('collapsed', limited && !open);
+          btn.hidden = !limited;
+          btn.textContent = open ? 'Show less' : 'Show more (' + extra + ')';
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        btn.addEventListener('click', function () {
+          open = !open;
+          update();
+          // Collapsing shortens the page, so keep the reader next to the button.
+          if (!open) btn.scrollIntoView({ block: 'center' });
+        });
+        window.addEventListener('resize', update);
+        update();
+      }
+
+      Array.prototype.slice.call(document.querySelectorAll('#features .bento, #why .benefits')).forEach(function (grid) {
+        setup(grid, grid, singleColumn);
+      });
+      Array.prototype.slice.call(document.querySelectorAll('#platforms tbody, #different tbody')).forEach(function (body) {
+        setup(body, body.closest('.table-wrap'), smallScreen);
+      });
+      Array.prototype.slice.call(document.querySelectorAll('#faq .faq-list')).forEach(function (faq) {
+        setup(faq, faq, smallScreen);
       });
     })();
 
